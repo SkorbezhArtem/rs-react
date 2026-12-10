@@ -17,3 +17,12 @@
 - **Concepts explained:** The snapshot initializes the list; the reducer owns the live state. Restoring data from storage does not fetch weather. Parsing JSON checks its syntax, but a type assertion does not validate the shape of the parsed value. A type predicate narrows `unknown` based on the checks its implementation actually performs.
 - **TODO:** Integrate the initial snapshot and explicit writes with the saved-locations reducer. Verify that reloading restores cached data without starting a weather request.
 - **Skills used:** /options, /log-decision, /review, /test-ideas
+
+## 2026-12-10 — Saved locations reducer
+
+- **Did:** Started the saved-locations reducer after completing the local storage hook stage. Reviewed the first `save` and `remove` transitions: distinct IDs preserve cities with the same name, re-saving updates only the matching entry, and the previous state remains unchanged. Added per-city request transitions and separated active request IDs from saved items. Manual checks confirmed that starts for missing cities, duplicate completions, and stale replies after re-saving or re-adding are ignored. The reducer was committed as `288b162`; tests for these behaviors and independent request transitions were committed as `7418da9`. All 20 tests passed: 89.90% statement, 89.32% line, 86.25% branch, and 100% function coverage. TypeScript, lint, and formatting passed.
+- **Options considered:** Use `useState` with update functions or `useReducer` with actions (per-city transitions and isolated tests; [hooks reading](docs/hooks.md#L27-L34)). On re-saving a city, keep the existing entry, update it, or store separate entries for different units ([Feature 4](docs/TASK.md#L74-L98)).
+- **Decision & justification:** Use `useReducer` because each city has its own request lifecycle, and a pure reducer lets me test transitions and late replies after removal without the UI. Keep one entry per geographic city. Saving again updates units and weather without cluttering the list with duplicates.
+- **Concepts explained:** A pure reducer computes the next state from the previous state and an action without mutating the previous state or accessing the network or storage. API request units are distinct from the unit preferences stored in `SavedLocation`.
+- **TODO:** Integrate the reducer with the saved-locations UI, storage, and per-location request effects. Verify that stale responses are ignored during integration.
+- **Skills used:** /options, /explain, /log-decision, /review, /test-ideas
