@@ -1,5 +1,5 @@
 import type { SyntheticEvent } from 'react';
-import type { TemperatureUnit } from '../api/weather';
+import type { CurrentWeatherResult, TemperatureUnit } from '../api/weather';
 import type { CityCandidate, CitySearchState } from '../hooks/useCitySearch';
 
 export type Units = 'metric' | 'imperial';
@@ -15,7 +15,7 @@ export interface WeatherViewState {
   city: CityCandidate | null;
   units: Units;
   status: WeatherStatus;
-  data: { tempC: number; code: number } | null;
+  data: CurrentWeatherResult | null;
   error: string | null;
 }
 

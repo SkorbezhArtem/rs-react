@@ -1,6 +1,7 @@
 import { useState, type Dispatch, type SetStateAction, type SyntheticEvent } from 'react';
 import {
   CandidateList,
+  formatTemperature,
   SearchForm,
   WeatherPanel,
   type Units,
@@ -8,6 +9,7 @@ import {
   type WeatherViewState,
 } from './components/WeatherSections';
 import { useCitySearch, type CityCandidate, type CitySearchState } from './hooks/useCitySearch';
+import { useSavedLocations, type SavedLocation } from './hooks/useSavedLocations';
 import { useWeatherSearch } from './hooks/useWeatherSearch';
 
 interface SubmittedSearch {
@@ -76,6 +78,41 @@ function submitSearchRequest(
   }));
 }
 
+function selectCityCandidate(
+  city: CityCandidate,
+  chosenCity: CityCandidate | null,
+  weatherState: WeatherViewState,
+  activeUnits: Units,
+  manualSelection: ManualSelection | null,
+  searchId: number,
+  setManualSelection: Dispatch<SetStateAction<ManualSelection | null>>,
+): void {
+  const isDup =
+    chosenCity?.id === city.id &&
+    weatherState.units === activeUnits &&
+    weatherState.status === 'loading';
+  if (isDup) {
+    return;
+  }
+  const nextSeq =
+    manualSelection && manualSelection.searchId === searchId ? manualSelection.selectionSeq + 1 : 1;
+  setManualSelection({ city, searchId, selectionSeq: nextSeq });
+}
+
+function saveWeatherSnapshot(
+  weatherState: WeatherViewState,
+  saveLocation: (
+    city: CityCandidate,
+    weather: NonNullable<WeatherViewState['data']>,
+    units: Units,
+  ) => void,
+): void {
+  if (!weatherState.city || !weatherState.data || weatherState.status !== 'success') {
+    return;
+  }
+  saveLocation(weatherState.city, weatherState.data, weatherState.units);
+}
+
 function useWeatherDashboard() {
   const [form, setForm] = useState<SearchFormState>({
     draftQuery: '',
@@ -93,23 +130,21 @@ function useWeatherDashboard() {
     activeUnits,
   );
   const weatherState = useWeatherSearch(weatherTarget);
-
-  const handleSearchSubmit = (e: SyntheticEvent<HTMLFormElement>) =>
+  const { savedLocations, saveLocation, removeLocation, refetchLocation } = useSavedLocations();
+  const canSave =
+    weatherState.status === 'success' && weatherState.city !== null && weatherState.data !== null;
+  const onSubmit = (e: SyntheticEvent<HTMLFormElement>) =>
     submitSearchRequest(e, form, searchId, searchState, weatherState, setForm, setManualSelection);
-
-  const handleSelectCity = (city: CityCandidate) => {
-    const isDup =
-      chosenCity?.id === city.id &&
-      weatherState.units === activeUnits &&
-      weatherState.status === 'loading';
-    if (!isDup) {
-      const nextSeq =
-        manualSelection && manualSelection.searchId === searchId
-          ? manualSelection.selectionSeq + 1
-          : 1;
-      setManualSelection({ city, searchId, selectionSeq: nextSeq });
-    }
-  };
+  const onSelectCity = (city: CityCandidate) =>
+    selectCityCandidate(
+      city,
+      chosenCity,
+      weatherState,
+      activeUnits,
+      manualSelection,
+      searchId,
+      setManualSelection,
+    );
 
   return {
     draftQuery: form.draftQuery,
@@ -118,9 +153,63 @@ function useWeatherDashboard() {
     setDraftUnits: (draftUnits: Units) => setForm((prev) => ({ ...prev, draftUnits })),
     searchState,
     weatherState,
-    handleSearchSubmit,
-    handleSelectCity,
+    savedLocations,
+    canSave,
+    handleSearchSubmit: onSubmit,
+    handleSelectCity: onSelectCity,
+    handleSaveCurrent: () => saveWeatherSnapshot(weatherState, saveLocation),
+    removeLocation,
+    refetchLocation,
   };
+}
+
+function SavedLocationsSection(props: {
+  items: SavedLocation[];
+  onRemove: (id: string) => void;
+  onRefetch: (id: string) => void;
+}) {
+  if (props.items.length === 0) {
+    return null;
+  }
+  return (
+    <section aria-label="Saved locations">
+      <h2>Saved locations</h2>
+      <ul>
+        {props.items.map((item) => {
+          const isLoading = item.status === 'loading';
+          const errorMessage = item.status === 'error' ? item.error : undefined;
+
+          return (
+            <li key={item.id}>
+              <span>
+                <strong>{item.name}</strong>
+                {item.weather
+                  ? ` — ${formatTemperature(item.weather.tempC, item.units)} (${item.units}, code: ${item.weather.code})`
+                  : ` (${item.units})`}
+              </span>
+              {isLoading && <span aria-live="polite"> Refreshing...</span>}
+              {errorMessage && <span role="alert"> {errorMessage}</span>}
+              <button
+                type="button"
+                aria-label={`Refresh ${item.name}`}
+                disabled={isLoading}
+                onClick={() => props.onRefetch(item.id)}
+              >
+                Refresh
+              </button>
+              <button
+                type="button"
+                aria-label={`Remove ${item.name}`}
+                onClick={() => props.onRemove(item.id)}
+              >
+                Remove
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
 }
 
 export function App() {
@@ -138,6 +227,16 @@ export function App() {
       />
       <CandidateList searchState={d.searchState} onSelectCity={d.handleSelectCity} />
       <WeatherPanel state={d.weatherState} />
+      {d.canSave && (
+        <button type="button" onClick={d.handleSaveCurrent}>
+          Save
+        </button>
+      )}
+      <SavedLocationsSection
+        items={d.savedLocations}
+        onRemove={d.removeLocation}
+        onRefetch={d.refetchLocation}
+      />
     </main>
   );
 }
