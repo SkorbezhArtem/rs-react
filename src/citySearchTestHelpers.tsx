@@ -49,7 +49,7 @@ export async function submitCitySearch(
   city: string,
   units?: 'metric' | 'imperial',
 ) {
-  const input = screen.getByLabelText(/city/iu);
+  const input = screen.getByRole('textbox', { name: /city/iu });
   await user.clear(input);
   await user.type(input, city);
   if (units) {
