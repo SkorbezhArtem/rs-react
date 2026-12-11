@@ -1,4 +1,5 @@
 import { useState, type Dispatch, type SetStateAction, type SyntheticEvent } from 'react';
+import { ErrorBoundary, RenderErrorTrigger } from './components/ErrorBoundary';
 import {
   CandidateList,
   formatTemperature,
@@ -22,6 +23,7 @@ interface SearchFormState {
   draftQuery: string;
   draftUnits: Units;
   submittedSearch: SubmittedSearch | null;
+  nextSearchId: number;
 }
 
 interface ManualSelection {
@@ -57,7 +59,6 @@ function resolveWeatherTarget(
 function submitSearchRequest(
   event: SyntheticEvent<HTMLFormElement>,
   form: SearchFormState,
-  searchId: number,
   searchState: CitySearchState,
   weatherState: WeatherViewState,
   setForm: Dispatch<SetStateAction<SearchFormState>>,
@@ -74,7 +75,8 @@ function submitSearchRequest(
   setManualSelection(null);
   setForm((prev) => ({
     ...prev,
-    submittedSearch: { query: trimmed, units: prev.draftUnits, requestId: searchId + 1 },
+    submittedSearch: { query: trimmed, units: prev.draftUnits, requestId: prev.nextSearchId },
+    nextSearchId: prev.nextSearchId + 1,
   }));
 }
 
@@ -113,12 +115,23 @@ function saveWeatherSnapshot(
   saveLocation(weatherState.city, weatherState.data, weatherState.units);
 }
 
+const INITIAL_SEARCH_FORM: SearchFormState = {
+  draftQuery: '',
+  draftUnits: 'metric',
+  submittedSearch: null,
+  nextSearchId: 1,
+};
+
+function resetSearchResults(
+  setForm: Dispatch<SetStateAction<SearchFormState>>,
+  setManualSelection: Dispatch<SetStateAction<ManualSelection | null>>,
+): void {
+  setManualSelection(null);
+  setForm((prev) => ({ ...prev, submittedSearch: null }));
+}
+
 function useWeatherDashboard() {
-  const [form, setForm] = useState<SearchFormState>({
-    draftQuery: '',
-    draftUnits: 'metric',
-    submittedSearch: null,
-  });
+  const [form, setForm] = useState<SearchFormState>(INITIAL_SEARCH_FORM);
   const [manualSelection, setManualSelection] = useState<ManualSelection | null>(null);
   const searchState = useCitySearch(form.submittedSearch);
   const activeUnits = form.submittedSearch?.units ?? form.draftUnits;
@@ -134,7 +147,7 @@ function useWeatherDashboard() {
   const canSave =
     weatherState.status === 'success' && weatherState.city !== null && weatherState.data !== null;
   const onSubmit = (e: SyntheticEvent<HTMLFormElement>) =>
-    submitSearchRequest(e, form, searchId, searchState, weatherState, setForm, setManualSelection);
+    submitSearchRequest(e, form, searchState, weatherState, setForm, setManualSelection);
   const onSelectCity = (city: CityCandidate) =>
     selectCityCandidate(
       city,
@@ -149,6 +162,7 @@ function useWeatherDashboard() {
   return {
     draftQuery: form.draftQuery,
     draftUnits: form.draftUnits,
+    searchId,
     setDraftQuery: (draftQuery: string) => setForm((prev) => ({ ...prev, draftQuery })),
     setDraftUnits: (draftUnits: Units) => setForm((prev) => ({ ...prev, draftUnits })),
     searchState,
@@ -158,6 +172,7 @@ function useWeatherDashboard() {
     handleSearchSubmit: onSubmit,
     handleSelectCity: onSelectCity,
     handleSaveCurrent: () => saveWeatherSnapshot(weatherState, saveLocation),
+    handleResetResults: () => resetSearchResults(setForm, setManualSelection),
     removeLocation,
     refetchLocation,
   };
@@ -225,13 +240,16 @@ export function App() {
         onUnitsChange={d.setDraftUnits}
         onSubmit={d.handleSearchSubmit}
       />
-      <CandidateList searchState={d.searchState} onSelectCity={d.handleSelectCity} />
-      <WeatherPanel state={d.weatherState} />
-      {d.canSave && (
-        <button type="button" onClick={d.handleSaveCurrent}>
-          Save
-        </button>
-      )}
+      <ErrorBoundary key={d.searchId} onReset={d.handleResetResults}>
+        <CandidateList searchState={d.searchState} onSelectCity={d.handleSelectCity} />
+        <WeatherPanel state={d.weatherState} />
+        {d.canSave && (
+          <button type="button" onClick={d.handleSaveCurrent}>
+            Save
+          </button>
+        )}
+        <RenderErrorTrigger />
+      </ErrorBoundary>
       <SavedLocationsSection
         items={d.savedLocations}
         onRemove={d.removeLocation}
