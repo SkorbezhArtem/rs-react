@@ -1,6 +1,8 @@
 import type { SyntheticEvent } from 'react';
 import { toTemperatureUnit, type CurrentWeatherResult, type Units } from '../api/weather';
 import type { CityCandidate, CitySearchState } from '../hooks/useCitySearch';
+import { describeWeatherCode, formatUpdatedAt } from '../utils/weatherPresentation';
+import backdropStyles from './weatherBackdrop.module.css';
 import styles from './WeatherSections.module.css';
 
 export { toTemperatureUnit };
@@ -119,22 +121,47 @@ export function WeatherPanel({ state }: { state: WeatherViewState }) {
   if (!state.city) {
     return null;
   }
+  const presentation =
+    state.status === 'success' && state.data ? describeWeatherCode(state.data.code) : null;
+  const panelClass = presentation
+    ? `${styles.weatherPanel} ${backdropStyles.backdrop} ${backdropStyles[presentation.theme]}`
+    : styles.weatherPanel;
+
   return (
-    <section className={styles.weatherPanel} aria-label="Selected city weather">
-      <h2 className={styles.weatherHeading}>
-        {state.city.name} ({formatCityLocation(state.city)})
-      </h2>
-      <p className={styles.weatherMeta}>Units: {state.units}</p>
+    <section className={panelClass} aria-label="Selected city weather">
+      <div className={styles.weatherHeader}>
+        <h2 className={styles.weatherHeading}>
+          {state.city.name} ({formatCityLocation(state.city)})
+        </h2>
+        <p className={styles.weatherMeta}>Units: {state.units}</p>
+      </div>
       {state.status === 'loading' && <p className={styles.statusText}>Loading weather...</p>}
       {state.status === 'error' && (
         <p className={styles.errorText} role="alert">
           {state.error}
         </p>
       )}
-      {state.status === 'success' && state.data && (
-        <p className={styles.weatherTemp}>
-          Temperature: {formatTemperature(state.data.tempC, state.units)} (code: {state.data.code})
-        </p>
+      {state.status === 'success' && state.data && presentation && (
+        <>
+          <div className={styles.weatherMain}>
+            <p className={styles.weatherTemp}>
+              <span className={styles.tempLabel}>Temperature:</span>{' '}
+              <span className={styles.tempValue}>
+                {formatTemperature(state.data.tempC, state.units)}
+              </span>
+            </p>
+            <span className={styles.weatherHeroIcon} aria-hidden="true">
+              {presentation.icon}
+            </span>
+          </div>
+          <p className={styles.weatherFooter}>
+            <span className={styles.conditionBadge}>{presentation.label}</span>
+            <span className={styles.updatedBadge}>
+              Updated: {formatUpdatedAt(state.data.fetchedAt)}
+            </span>
+            <span className={styles.codeTag}>(code: {state.data.code})</span>
+          </p>
+        </>
       )}
     </section>
   );

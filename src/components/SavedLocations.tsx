@@ -1,5 +1,7 @@
 import type { SavedLocation } from '../hooks/useSavedLocations';
+import { describeWeatherCode, formatUpdatedAt } from '../utils/weatherPresentation';
 import styles from './SavedLocations.module.css';
+import backdropStyles from './weatherBackdrop.module.css';
 import { formatTemperature } from './WeatherSections';
 
 interface SavedLocationRowProps {
@@ -8,20 +10,38 @@ interface SavedLocationRowProps {
   onRefetch: (id: string) => void;
 }
 
+function SavedLocationWeatherMeta({ item }: { item: SavedLocation }) {
+  if (!item.weather) {
+    return <span className={styles.weatherLine}>({item.units})</span>;
+  }
+  const { icon, label } = describeWeatherCode(item.weather.code);
+  const temp = formatTemperature(item.weather.tempC, item.units);
+  const updated = formatUpdatedAt(item.weather.fetchedAt);
+
+  return (
+    <span className={styles.weatherLine}>
+      <span>
+        {icon} {temp} ({item.units}, code: {item.weather.code})
+      </span>
+      <span className={styles.conditionChip}>{label}</span>
+      <span className={styles.updatedChip}>Updated: {updated}</span>
+    </span>
+  );
+}
+
 function SavedLocationRow({ item, onRemove, onRefetch }: SavedLocationRowProps) {
   const isLoading = item.status === 'loading';
   const errorMessage = item.status === 'error' ? item.error : undefined;
-  const weatherLabel = item.weather
-    ? ` — ${formatTemperature(item.weather.tempC, item.units)} (${item.units}, code: ${item.weather.code})`
-    : ` (${item.units})`;
+  const theme = item.weather ? describeWeatherCode(item.weather.code).theme : null;
+  const rowClass = theme
+    ? `${styles.savedItem} ${backdropStyles.backdrop} ${backdropStyles[theme]}`
+    : styles.savedItem;
 
   return (
-    <li className={styles.savedItem}>
+    <li className={rowClass}>
       <div className={styles.savedInfo}>
-        <span>
-          <strong>{item.name}</strong>
-          {weatherLabel}
-        </span>
+        <strong className={styles.cityLine}>{item.name}</strong>
+        <SavedLocationWeatherMeta item={item} />
         {isLoading && (
           <span className={styles.statusLoading} aria-live="polite">
             Refreshing...
