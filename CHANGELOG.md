@@ -166,3 +166,11 @@
 - **Decision & justification:** Keep `(code: ...)` neatly styled as a pill alongside the readable weather label, `Updated` time, and pure-CSS animated backdrop so the UI is clearer without changing or breaking existing behavior tests.
 - **Concepts explained:** Pure CSS `@keyframes` on `::before`/`::after` pseudo-elements with `pointer-events: none` and `@media (prefers-reduced-motion: reduce)` create lightweight animated weather backdrops without video assets or DOM manipulation.
 - **TODO:** Push the branch to refresh the live GitHub Pages deployment and update the PR #1 screenshot.
+
+## 2026-12-12 — Mobile action icons, refresh stability, and favicon
+
+- **Did:** Moved the `Refreshing...` status inline inside `SavedLocationWeatherMeta` (replacing `Updated` while loading) to eliminate vertical layout shift during per-city refreshes. Added crisp inline SVG icons (`SaveIcon`, `RefreshIcon`, `RemoveIcon`) in `src/components/ActionIcons.tsx` and visually hid button text labels on viewports `<= 560px` while preserving accessible names for screen readers and tests. Added a neobrutalist SVG favicon (`public/favicon.svg`) linked from `index.html`. `pnpm verify:harness`, `pnpm lint` (0 warnings, 0 errors), `pnpm format`, `pnpm test` (42/42 passed), and `pnpm build` all passed.
+- **Options considered:** Keep text-only buttons on narrow viewports or switch `Save`, `Refresh`, and `Remove` to compact icon buttons while keeping `Search`, `Retry`, and `Trigger render error` labeled.
+- **Decision & justification:** Switch `Save`, `Refresh`, and `Remove` to icon-only on narrow screens (`<= 560px`) using `sr-only` text labels so mobile cards stay compact without losing accessibility or breaking tests, and replace `Updated` inline with `Refreshing...` so cards do not jump.
+- **Concepts explained:** Hiding button text with visually-hidden CSS (`clip-path: inset(50%)`) instead of `display: none` keeps the accessible name intact for screen readers and RTL queries.
+- **TODO:** Commit, push, and verify the updated live deployment on GitHub Pages.
