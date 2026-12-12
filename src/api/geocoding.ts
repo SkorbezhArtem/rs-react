@@ -26,9 +26,13 @@ function isGeocodingCity(value: unknown): value is GeocodingCity {
 
   return (
     typeof value.id === 'number' &&
+    Number.isFinite(value.id) &&
     typeof value.name === 'string' &&
+    value.name.trim().length > 0 &&
     typeof value.latitude === 'number' &&
+    Number.isFinite(value.latitude) &&
     typeof value.longitude === 'number' &&
+    Number.isFinite(value.longitude) &&
     hasValidCountry &&
     hasValidAdmin1
   );
@@ -37,6 +41,9 @@ function isGeocodingCity(value: unknown): value is GeocodingCity {
 export async function searchCities(name: string, signal?: AbortSignal): Promise<GeocodingCity[]> {
   const url = new URL('https://geocoding-api.open-meteo.com/v1/search');
   url.searchParams.set('name', name);
+  url.searchParams.set('count', '10');
+  url.searchParams.set('language', 'en');
+  url.searchParams.set('format', 'json');
 
   const response = await fetch(url.toString(), { signal });
 
