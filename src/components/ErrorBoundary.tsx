@@ -1,4 +1,5 @@
 import { Component, useState, type ErrorInfo, type ReactNode } from 'react';
+import styles from './ErrorBoundary.module.css';
 
 export interface ErrorBoundaryProps {
   children: ReactNode;
@@ -28,9 +29,11 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   override render(): ReactNode {
     if (this.state.hasError) {
       return (
-        <section aria-label="Results error">
-          <p role="alert">Something went wrong while rendering weather results.</p>
-          <button type="button" onClick={this.handleRetry}>
+        <section className={styles.fallback} aria-label="Results error">
+          <p className={styles.fallbackMessage} role="alert">
+            Something went wrong while rendering weather results.
+          </p>
+          <button className={styles.retryButton} type="button" onClick={this.handleRetry}>
             Retry
           </button>
         </section>
@@ -49,7 +52,7 @@ export function RenderErrorTrigger() {
   }
 
   return (
-    <button type="button" onClick={() => setShouldThrow(true)}>
+    <button className={styles.triggerButton} type="button" onClick={() => setShouldThrow(true)}>
       Trigger render error
     </button>
   );

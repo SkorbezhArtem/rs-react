@@ -1,8 +1,9 @@
 import { useState, type Dispatch, type SetStateAction, type SyntheticEvent } from 'react';
+import styles from './App.module.css';
 import { ErrorBoundary, RenderErrorTrigger } from './components/ErrorBoundary';
+import { SavedLocationsSection } from './components/SavedLocations';
 import {
   CandidateList,
-  formatTemperature,
   SearchForm,
   WeatherPanel,
   type Units,
@@ -10,7 +11,7 @@ import {
   type WeatherViewState,
 } from './components/WeatherSections';
 import { useCitySearch, type CityCandidate, type CitySearchState } from './hooks/useCitySearch';
-import { useSavedLocations, type SavedLocation } from './hooks/useSavedLocations';
+import { useSavedLocations } from './hooks/useSavedLocations';
 import { useWeatherSearch } from './hooks/useWeatherSearch';
 
 interface SubmittedSearch {
@@ -178,77 +179,37 @@ function useWeatherDashboard() {
   };
 }
 
-function SavedLocationsSection(props: {
-  items: SavedLocation[];
-  onRemove: (id: string) => void;
-  onRefetch: (id: string) => void;
-}) {
-  if (props.items.length === 0) {
-    return null;
-  }
-  return (
-    <section aria-label="Saved locations">
-      <h2>Saved locations</h2>
-      <ul>
-        {props.items.map((item) => {
-          const isLoading = item.status === 'loading';
-          const errorMessage = item.status === 'error' ? item.error : undefined;
-
-          return (
-            <li key={item.id}>
-              <span>
-                <strong>{item.name}</strong>
-                {item.weather
-                  ? ` — ${formatTemperature(item.weather.tempC, item.units)} (${item.units}, code: ${item.weather.code})`
-                  : ` (${item.units})`}
-              </span>
-              {isLoading && <span aria-live="polite"> Refreshing...</span>}
-              {errorMessage && <span role="alert"> {errorMessage}</span>}
-              <button
-                type="button"
-                aria-label={`Refresh ${item.name}`}
-                disabled={isLoading}
-                onClick={() => props.onRefetch(item.id)}
-              >
-                Refresh
-              </button>
-              <button
-                type="button"
-                aria-label={`Remove ${item.name}`}
-                onClick={() => props.onRemove(item.id)}
-              >
-                Remove
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
-  );
-}
-
 export function App() {
   const d = useWeatherDashboard();
 
   return (
-    <main>
-      <h1>Weather Dashboard</h1>
-      <SearchForm
-        draftQuery={d.draftQuery}
-        draftUnits={d.draftUnits}
-        onQueryChange={d.setDraftQuery}
-        onUnitsChange={d.setDraftUnits}
-        onSubmit={d.handleSearchSubmit}
-      />
+    <main className={styles.dashboard}>
+      <div className={styles.topBar}>
+        <div className={styles.brandCard}>
+          <h1 className={styles.title}>Weather Dashboard</h1>
+          <span className={styles.liveBadge}>Live Data</span>
+        </div>
+        <SearchForm
+          draftQuery={d.draftQuery}
+          draftUnits={d.draftUnits}
+          onQueryChange={d.setDraftQuery}
+          onUnitsChange={d.setDraftUnits}
+          onSubmit={d.handleSearchSubmit}
+        />
+      </div>
       <ErrorBoundary key={d.searchId} onReset={d.handleResetResults}>
-        <CandidateList searchState={d.searchState} onSelectCity={d.handleSelectCity} />
-        <WeatherPanel state={d.weatherState} />
-        {d.canSave && (
-          <button type="button" onClick={d.handleSaveCurrent}>
-            Save
-          </button>
-        )}
-        <RenderErrorTrigger />
+        <div className={styles.resultsBox}>
+          <CandidateList searchState={d.searchState} onSelectCity={d.handleSelectCity} />
+          <WeatherPanel state={d.weatherState} />
+          <div className={styles.resultsActions}>
+            {d.canSave && (
+              <button className={styles.saveButton} type="button" onClick={d.handleSaveCurrent}>
+                Save
+              </button>
+            )}
+            <RenderErrorTrigger />
+          </div>
+        </div>
       </ErrorBoundary>
       <SavedLocationsSection
         items={d.savedLocations}

@@ -1,6 +1,7 @@
 import type { SyntheticEvent } from 'react';
 import type { CurrentWeatherResult, TemperatureUnit } from '../api/weather';
 import type { CityCandidate, CitySearchState } from '../hooks/useCitySearch';
+import styles from './WeatherSections.module.css';
 
 export type Units = 'metric' | 'imperial';
 export type WeatherStatus = 'idle' | 'loading' | 'success' | 'error';
@@ -45,25 +46,37 @@ export function SearchForm(props: {
   onSubmit: (event: SyntheticEvent<HTMLFormElement>) => void;
 }) {
   return (
-    <form onSubmit={props.onSubmit}>
-      <label htmlFor="city-search-input">City</label>
-      <input
-        id="city-search-input"
-        type="text"
-        value={props.draftQuery}
-        onChange={(e) => props.onQueryChange(e.target.value)}
-        placeholder="Enter city name"
-      />
-      <label htmlFor="units-select">Units</label>
-      <select
-        id="units-select"
-        value={props.draftUnits}
-        onChange={(e) => props.onUnitsChange(e.target.value as Units)}
-      >
-        <option value="metric">metric (°C)</option>
-        <option value="imperial">imperial (°F)</option>
-      </select>
-      <button type="submit">Search</button>
+    <form className={styles.searchForm} onSubmit={props.onSubmit}>
+      <div className={styles.fieldGroup}>
+        <label className={styles.label} htmlFor="city-search-input">
+          City
+        </label>
+        <input
+          className={styles.input}
+          id="city-search-input"
+          type="text"
+          value={props.draftQuery}
+          onChange={(e) => props.onQueryChange(e.target.value)}
+          placeholder="Enter city name"
+        />
+      </div>
+      <div className={styles.unitsGroup}>
+        <label className={styles.label} htmlFor="units-select">
+          Units
+        </label>
+        <select
+          className={styles.select}
+          id="units-select"
+          value={props.draftUnits}
+          onChange={(e) => props.onUnitsChange(e.target.value as Units)}
+        >
+          <option value="metric">metric (°C)</option>
+          <option value="imperial">imperial (°F)</option>
+        </select>
+      </div>
+      <button className={styles.submitButton} type="submit">
+        Search
+      </button>
     </form>
   );
 }
@@ -73,22 +86,30 @@ export function CandidateList(props: {
   onSelectCity: (city: CityCandidate) => void;
 }) {
   if (props.searchState.status === 'loading') {
-    return <p>Searching cities...</p>;
+    return <p className={styles.statusText}>Searching cities...</p>;
   }
   if (props.searchState.status === 'error') {
-    return <p role="alert">{props.searchState.errorMessage}</p>;
+    return (
+      <p className={styles.errorText} role="alert">
+        {props.searchState.errorMessage}
+      </p>
+    );
   }
   if (props.searchState.status === 'empty') {
-    return <p>No matching cities found.</p>;
+    return <p className={styles.statusText}>No matching cities found.</p>;
   }
   if (props.searchState.status !== 'success' || props.searchState.candidates.length <= 1) {
     return null;
   }
   return (
-    <ul>
+    <ul className={styles.candidateList}>
       {props.searchState.candidates.map((city) => (
         <li key={city.id}>
-          <button type="button" onClick={() => props.onSelectCity(city)}>
+          <button
+            className={styles.candidateButton}
+            type="button"
+            onClick={() => props.onSelectCity(city)}
+          >
             <strong>{city.name}</strong> — {formatCityLocation(city)}
           </button>
         </li>
@@ -102,15 +123,19 @@ export function WeatherPanel({ state }: { state: WeatherViewState }) {
     return null;
   }
   return (
-    <section aria-label="Selected city weather">
-      <h2>
+    <section className={styles.weatherPanel} aria-label="Selected city weather">
+      <h2 className={styles.weatherHeading}>
         {state.city.name} ({formatCityLocation(state.city)})
       </h2>
-      <p>Units: {state.units}</p>
-      {state.status === 'loading' && <p>Loading weather...</p>}
-      {state.status === 'error' && <p role="alert">{state.error}</p>}
+      <p className={styles.weatherMeta}>Units: {state.units}</p>
+      {state.status === 'loading' && <p className={styles.statusText}>Loading weather...</p>}
+      {state.status === 'error' && (
+        <p className={styles.errorText} role="alert">
+          {state.error}
+        </p>
+      )}
       {state.status === 'success' && state.data && (
-        <p>
+        <p className={styles.weatherTemp}>
           Temperature: {formatTemperature(state.data.tempC, state.units)} (code: {state.data.code})
         </p>
       )}
