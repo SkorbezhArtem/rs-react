@@ -142,3 +142,11 @@
 - **Skills used:** /composition-review, /a11y-review
 
 > **2026-12-12 — Note:** The styling entry was already present before this review. In Chromium, ordinary names fit viewports from 320 to 1440 px and keyboard focus was visible. A long unbroken city name overflowed the saved list, candidates, and forecast at 360 px. White text on the coral buttons measured 3.50:1, Remove on hover measured 1.27:1, and the saved-city error text measured 3.72:1. Composition review identified duplicate geocoding clients and presentation dependencies across modules. All 40 tests, coverage thresholds (92.14% statements), build, lint, and formatting passed.
+
+## 2026-12-12 — Architecture cleanup
+
+- **Did:** Unified city search in `src/hooks/useCitySearch.ts` to call `searchCities` from `src/api/geocoding.ts` (moving `count=10`, `language=en`, `format=json`, and finite-number/non-empty validation into `geocoding.ts` so there is one geocoding client). Moved `SavedLocations` styles from `src/App.module.css` into `src/components/SavedLocations.module.css` and moved `Units` + `toTemperatureUnit` from `src/components/WeatherSections.tsx` into `src/api/weather.ts` so hooks no longer pull UI modules or CSS at runtime. `pnpm lint` (0 warnings, 0 errors), `pnpm format`, `pnpm exec tsc --noEmit`, `pnpm test` (40/40 passed), and `pnpm build` all passed.
+- **Options considered:** Leave the two composition-review notes as technical debt or clean them up before deployment in one combined refactor commit vs two separate focused refactor commits.
+- **Decision & justification:** Clean up both items before deployment in two small refactor commits so each commit addresses one independent concern and the project has a single geocoding client and clean hook/UI/CSS module boundaries.
+- **Concepts explained:** Separating pure API/unit helpers from UI components prevents data hooks from importing component CSS bundles at runtime, and `import type` is erased at compile time without runtime coupling.
+- **TODO:** Commit the second refactor commit and `CHANGELOG.md`, then configure GitHub Pages deployment via GitHub Actions.
