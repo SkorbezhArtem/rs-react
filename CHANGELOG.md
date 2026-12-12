@@ -158,3 +158,11 @@
 - **Decision & justification:** Deploy to GitHub Pages through GitHub Actions because it is familiar from earlier assignments and makes it easy to link a live deployment of the working branch in the PR.
 - **Concepts explained:** Vite's `base` option prefixes built asset URLs so a repository-path deployment (`https://<user>.github.io/rs-react/`) loads scripts and styles without 404 errors.
 - **TODO:** Commit `ci: deploy dashboard to github pages` and `docs: record github pages deployment setup`, push the branch, enable GitHub Actions as the Pages source, verify the live URL (`https://skorbezhartem.github.io/rs-react/`), and open the PR into `functional-components`.
+
+## 2026-12-12 — Weather descriptions, timestamps, and animated backdrops
+
+- **Did:** Added pure WMO weather mapping and time formatting in `src/utils/weatherPresentation.ts`, pure-CSS animated weather backdrops (`clear`, `cloudy`, `fog`, `rain`, `snow`, `storm` with `prefers-reduced-motion` support) in `src/components/weatherBackdrop.module.css`, and upgraded card typography in `WeatherPanel` and `SavedLocationRow` (displaying weather icon, human-readable condition label, `Updated` time, and compact `(code: ...)` pill without breaking existing tests). Added unit tests in `src/utils/weatherPresentation.test.ts` (100% coverage on `weatherPresentation.ts`). `pnpm coverage` passed all 42 tests across 11 files: 93.01% statements, 86.92% branches, 99.25% functions, and 92.76% lines. `pnpm lint` (0 warnings, 0 errors), `pnpm format`, and `pnpm build` all passed.
+- **Options considered:** Remove `(code: ...)` from the UI and update existing test assertions, or keep `(code: ...)` styled cleanly alongside the human-readable condition label and `Updated` timestamp.
+- **Decision & justification:** Keep `(code: ...)` neatly styled as a pill alongside the readable weather label, `Updated` time, and pure-CSS animated backdrop so the UI is clearer without changing or breaking existing behavior tests.
+- **Concepts explained:** Pure CSS `@keyframes` on `::before`/`::after` pseudo-elements with `pointer-events: none` and `@media (prefers-reduced-motion: reduce)` create lightweight animated weather backdrops without video assets or DOM manipulation.
+- **TODO:** Push the branch to refresh the live GitHub Pages deployment and update the PR #1 screenshot.
