@@ -1,5 +1,6 @@
 import type { SavedLocation } from '../hooks/useSavedLocations';
 import { describeWeatherCode, formatUpdatedAt } from '../utils/weatherPresentation';
+import { RefreshIcon, RemoveIcon } from './ActionIcons';
 import styles from './SavedLocations.module.css';
 import backdropStyles from './weatherBackdrop.module.css';
 import { formatTemperature } from './WeatherSections';
@@ -10,9 +11,24 @@ interface SavedLocationRowProps {
   onRefetch: (id: string) => void;
 }
 
-function SavedLocationWeatherMeta({ item }: { item: SavedLocation }) {
+function SavedLocationWeatherMeta({
+  item,
+  isLoading,
+}: {
+  item: SavedLocation;
+  isLoading: boolean;
+}) {
   if (!item.weather) {
-    return <span className={styles.weatherLine}>({item.units})</span>;
+    return (
+      <span className={styles.weatherLine}>
+        <span>({item.units})</span>
+        {isLoading && (
+          <span className={styles.statusLoading} aria-live="polite">
+            Refreshing...
+          </span>
+        )}
+      </span>
+    );
   }
   const { icon, label } = describeWeatherCode(item.weather.code);
   const temp = formatTemperature(item.weather.tempC, item.units);
@@ -24,7 +40,13 @@ function SavedLocationWeatherMeta({ item }: { item: SavedLocation }) {
         {icon} {temp} ({item.units}, code: {item.weather.code})
       </span>
       <span className={styles.conditionChip}>{label}</span>
-      <span className={styles.updatedChip}>Updated: {updated}</span>
+      {isLoading ? (
+        <span className={styles.statusLoading} aria-live="polite">
+          Refreshing...
+        </span>
+      ) : (
+        <span className={styles.updatedChip}>Updated: {updated}</span>
+      )}
     </span>
   );
 }
@@ -41,12 +63,7 @@ function SavedLocationRow({ item, onRemove, onRefetch }: SavedLocationRowProps) 
     <li className={rowClass}>
       <div className={styles.savedInfo}>
         <strong className={styles.cityLine}>{item.name}</strong>
-        <SavedLocationWeatherMeta item={item} />
-        {isLoading && (
-          <span className={styles.statusLoading} aria-live="polite">
-            Refreshing...
-          </span>
-        )}
+        <SavedLocationWeatherMeta item={item} isLoading={isLoading} />
         {errorMessage && (
           <span className={styles.statusError} role="alert">
             {errorMessage}
@@ -61,7 +78,8 @@ function SavedLocationRow({ item, onRemove, onRefetch }: SavedLocationRowProps) 
           disabled={isLoading}
           onClick={() => onRefetch(item.id)}
         >
-          Refresh
+          <RefreshIcon />
+          <span className={styles.buttonLabel}>Refresh</span>
         </button>
         <button
           className={`${styles.rowButton} ${styles.removeButton}`}
@@ -69,7 +87,8 @@ function SavedLocationRow({ item, onRemove, onRefetch }: SavedLocationRowProps) 
           aria-label={`Remove ${item.name}`}
           onClick={() => onRemove(item.id)}
         >
-          Remove
+          <RemoveIcon />
+          <span className={styles.buttonLabel}>Remove</span>
         </button>
       </div>
     </li>

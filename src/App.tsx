@@ -1,5 +1,6 @@
 import { useState, type Dispatch, type SetStateAction, type SyntheticEvent } from 'react';
 import styles from './App.module.css';
+import { SaveIcon } from './components/ActionIcons';
 import { ErrorBoundary, RenderErrorTrigger } from './components/ErrorBoundary';
 import { SavedLocationsSection } from './components/SavedLocations';
 import {
@@ -204,7 +205,8 @@ export function App() {
           <div className={styles.resultsActions}>
             {d.canSave && (
               <button className={styles.saveButton} type="button" onClick={d.handleSaveCurrent}>
-                Save
+                <SaveIcon />
+                <span className={styles.buttonLabel}>Save</span>
               </button>
             )}
             <RenderErrorTrigger />
