@@ -150,3 +150,11 @@
 - **Decision & justification:** Clean up both items before deployment in two small refactor commits so each commit addresses one independent concern and the project has a single geocoding client and clean hook/UI/CSS module boundaries.
 - **Concepts explained:** Separating pure API/unit helpers from UI components prevents data hooks from importing component CSS bundles at runtime, and `import type` is erased at compile time without runtime coupling.
 - **TODO:** Commit the second refactor commit and `CHANGELOG.md`, then configure GitHub Pages deployment via GitHub Actions.
+
+## 2026-12-12 — GitHub Pages deployment setup
+
+- **Did:** Configured `base: '/rs-react/'` in `vite.config.ts` and added `.github/workflows/deploy.yml` to run `pnpm verify:harness`, `pnpm lint`, `pnpm format`, `pnpm coverage`, and `pnpm build` before uploading and publishing `dist/` to GitHub Pages from `functional-components_SkorbezhArtem`. Verified locally that `dist/index.html` references `/rs-react/assets/...` and that `pnpm verify:harness`, `pnpm lint` (0 warnings), `pnpm format`, and `pnpm build` all pass.
+- **Options considered:** Deploy via GitHub Pages with GitHub Actions, Netlify, or Vercel ([Task 1 deployment requirement](docs/TASK.md#L129)).
+- **Decision & justification:** Deploy to GitHub Pages through GitHub Actions because it is familiar from earlier assignments and makes it easy to link a live deployment of the working branch in the PR.
+- **Concepts explained:** Vite's `base` option prefixes built asset URLs so a repository-path deployment (`https://<user>.github.io/rs-react/`) loads scripts and styles without 404 errors.
+- **TODO:** Commit `ci: deploy dashboard to github pages` and `docs: record github pages deployment setup`, push the branch, enable GitHub Actions as the Pages source, verify the live URL (`https://skorbezhartem.github.io/rs-react/`), and open the PR into `functional-components`.
