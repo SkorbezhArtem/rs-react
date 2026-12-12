@@ -1,5 +1,5 @@
-import styles from '../App.module.css';
 import type { SavedLocation } from '../hooks/useSavedLocations';
+import styles from './SavedLocations.module.css';
 import { formatTemperature } from './WeatherSections';
 
 interface SavedLocationRowProps {

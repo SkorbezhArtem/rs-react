@@ -1,9 +1,10 @@
 import type { SyntheticEvent } from 'react';
-import type { CurrentWeatherResult, TemperatureUnit } from '../api/weather';
+import { toTemperatureUnit, type CurrentWeatherResult, type Units } from '../api/weather';
 import type { CityCandidate, CitySearchState } from '../hooks/useCitySearch';
 import styles from './WeatherSections.module.css';
 
-export type Units = 'metric' | 'imperial';
+export { toTemperatureUnit };
+export type { Units };
 export type WeatherStatus = 'idle' | 'loading' | 'success' | 'error';
 
 export interface WeatherTarget {
@@ -18,10 +19,6 @@ export interface WeatherViewState {
   status: WeatherStatus;
   data: CurrentWeatherResult | null;
   error: string | null;
-}
-
-export function toTemperatureUnit(units: Units): TemperatureUnit {
-  return units === 'imperial' ? 'fahrenheit' : 'celsius';
 }
 
 export function formatTemperature(tempC: number, units: Units): string {

@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react';
-import { fetchCurrentWeather, type CurrentWeatherResult } from '../api/weather';
-import { toTemperatureUnit } from '../components/WeatherSections';
+import { fetchCurrentWeather, toTemperatureUnit, type CurrentWeatherResult } from '../api/weather';
 import type { SavedLocation } from '../reducers/savedLocationsReducer';
 import { REFETCH_ERROR_MESSAGE } from './savedLocationsHelpers';
 

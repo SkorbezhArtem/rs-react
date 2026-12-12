@@ -1,4 +1,9 @@
+export type Units = 'metric' | 'imperial';
 export type TemperatureUnit = 'celsius' | 'fahrenheit';
+
+export function toTemperatureUnit(units: Units): TemperatureUnit {
+  return units === 'imperial' ? 'fahrenheit' : 'celsius';
+}
 
 export interface ForecastResponse {
   current: {

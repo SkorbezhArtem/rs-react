@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react';
-import { fetchCurrentWeather, type CurrentWeatherResult } from '../api/weather';
 import {
+  fetchCurrentWeather,
   toTemperatureUnit,
+  type CurrentWeatherResult,
   type Units,
-  type WeatherStatus,
-  type WeatherTarget,
-  type WeatherViewState,
-} from '../components/WeatherSections';
+} from '../api/weather';
+import type { WeatherStatus, WeatherTarget, WeatherViewState } from '../components/WeatherSections';
 
 export const WEATHER_ERROR_MESSAGE = 'Could not load the weather. Please try again.';
 
