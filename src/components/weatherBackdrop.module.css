@@ -1,0 +1,263 @@
+.backdrop {
+  position: relative;
+  overflow: hidden;
+  border: var(--border);
+  border-radius: var(--radius);
+  padding: 1.1rem 1.25rem;
+}
+
+.backdrop > * {
+  position: relative;
+  z-index: 1;
+}
+
+.backdrop::before,
+.backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.clear {
+  background: linear-gradient(135deg, #fff6c2 0%, #fde68a 58%, #fcd34d 100%);
+}
+
+.clear::before {
+  inset: -40% -15% -40% 45%;
+  background: repeating-conic-gradient(
+    from 0deg at 70% 45%,
+    rgb(255 255 255 / 38%) 0deg 14deg,
+    transparent 14deg 30deg
+  );
+  animation: sunSpin 26s linear infinite;
+}
+
+.clear::after {
+  background: radial-gradient(
+    circle at 86% 24%,
+    rgb(255 255 255 / 90%) 0%,
+    rgb(254 240 138 / 55%) 18%,
+    transparent 46%
+  );
+  animation: sunPulse 4s ease-in-out infinite;
+}
+
+.cloudy {
+  background: linear-gradient(180deg, #8fb4db 0%, #bad4ee 58%, #e4effa 100%);
+}
+
+.cloudy::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='140' viewBox='0 0 360 140'%3E%3Cg fill='%23ffffff' fill-opacity='0.82'%3E%3Cpath d='M58 58h96a20 20 0 0 0 2-40 28 28 0 0 0-53-6 22 22 0 0 0-34 12 17 17 0 0 0-11 34Z'/%3E%3Cpath d='M214 108h104a19 19 0 0 0 3-38 26 26 0 0 0-49-8 20 20 0 0 0-35 11 18 18 0 0 0-23 35Z'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 360px 140px;
+  animation: drift360 22s linear infinite;
+}
+
+.cloudy::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='130' viewBox='0 0 280 130'%3E%3Cg fill='%23ffffff' fill-opacity='0.48'%3E%3Cpath d='M130 50h88a16 16 0 0 0 2-32 22 22 0 0 0-42-5 18 18 0 0 0-30 9 14 14 0 0 0-18 28Z'/%3E%3Cpath d='M24 102h76a14 14 0 0 0 2-28 20 20 0 0 0-38-5 16 16 0 0 0-26 9 12 12 0 0 0-14 24Z'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 280px 130px;
+  animation: drift280 34s linear infinite;
+}
+
+.fog {
+  background: linear-gradient(180deg, #94a5b6 0%, #becbd6 55%, #e3eaf0 100%);
+}
+
+.fog::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='120' viewBox='0 0 360 120'%3E%3Cpath d='M0 44 Q90 22 180 44 T360 44 L360 72 Q270 50 180 72 T0 72 Z' fill='%23ffffff' fill-opacity='0.52'/%3E%3C/svg%3E");
+  background-size: 360px 120px;
+  animation: drift360 14s linear infinite;
+}
+
+.fog::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='120' viewBox='0 0 280 120'%3E%3Cpath d='M0 78 Q70 58 140 78 T280 78 L280 106 Q210 86 140 106 T0 106 Z' fill='%23ffffff' fill-opacity='0.44'/%3E%3C/svg%3E");
+  background-size: 280px 120px;
+  animation: drift280 22s linear infinite;
+}
+
+.rain {
+  background: linear-gradient(180deg, #7ea4cc 0%, #a8c4e0 55%, #d2e3f4 100%);
+}
+
+.rain::before {
+  inset: -25%;
+  transform: rotate(12deg);
+  background-image:
+    radial-gradient(1.8px 14px at 18px 20px, rgb(255 255 255 / 92%) 55%, transparent 100%),
+    radial-gradient(1.5px 12px at 56px 64px, rgb(29 78 216 / 58%) 55%, transparent 100%),
+    radial-gradient(2px 16px at 96px 12px, rgb(255 255 255 / 90%) 55%, transparent 100%),
+    radial-gradient(1.6px 13px at 134px 48px, rgb(29 78 216 / 55%) 55%, transparent 100%),
+    radial-gradient(1.8px 15px at 36px 92px, rgb(255 255 255 / 88%) 55%, transparent 100%),
+    radial-gradient(1.5px 12px at 114px 86px, rgb(29 78 216 / 52%) 55%, transparent 100%);
+  background-size: 150px 110px;
+  animation: fall110 0.55s linear infinite;
+}
+
+.rain::after {
+  inset: -25%;
+  transform: rotate(12deg);
+  background-image:
+    radial-gradient(1.4px 10px at 26px 40px, rgb(255 255 255 / 72%) 55%, transparent 100%),
+    radial-gradient(1.4px 11px at 78px 18px, rgb(30 64 175 / 45%) 55%, transparent 100%),
+    radial-gradient(1.6px 12px at 122px 72px, rgb(255 255 255 / 72%) 55%, transparent 100%),
+    radial-gradient(1.3px 10px at 64px 96px, rgb(30 64 175 / 42%) 55%, transparent 100%);
+  background-size: 140px 105px;
+  animation: fall105 0.85s linear infinite;
+}
+
+.snow {
+  background: linear-gradient(180deg, #7ba5d0 0%, #a9c9e8 55%, #d6e6f5 100%);
+}
+
+.snow::before {
+  inset: -25%;
+  transform: rotate(9deg);
+  background-image:
+    radial-gradient(5px 5px at 24px 22px, #ffffff 65%, transparent 100%),
+    radial-gradient(3.5px 3.5px at 74px 68px, #ffffff 70%, transparent 100%),
+    radial-gradient(6px 6px at 128px 18px, #ffffff 62%, transparent 100%),
+    radial-gradient(4px 4px at 176px 86px, #ffffff 68%, transparent 100%),
+    radial-gradient(4.5px 4.5px at 46px 110px, #ffffff 65%, transparent 100%),
+    radial-gradient(5.5px 5.5px at 154px 48px, #ffffff 65%, transparent 100%),
+    radial-gradient(3.5px 3.5px at 102px 102px, #ffffff 72%, transparent 100%);
+  background-size: 200px 130px;
+  animation: fall130 3.6s linear infinite;
+}
+
+.snow::after {
+  inset: -25%;
+  transform: rotate(-7deg);
+  background-image:
+    radial-gradient(3px 3px at 36px 46px, rgb(255 255 255 / 92%) 70%, transparent 100%),
+    radial-gradient(4px 4px at 112px 84px, rgb(255 255 255 / 88%) 65%, transparent 100%),
+    radial-gradient(3.5px 3.5px at 164px 26px, rgb(255 255 255 / 92%) 70%, transparent 100%),
+    radial-gradient(2.5px 2.5px at 88px 14px, rgb(255 255 255 / 88%) 75%, transparent 100%),
+    radial-gradient(3px 3px at 14px 92px, rgb(255 255 255 / 88%) 70%, transparent 100%),
+    radial-gradient(4px 4px at 144px 116px, rgb(255 255 255 / 85%) 68%, transparent 100%);
+  background-size: 185px 140px;
+  animation: fall140 6s linear infinite;
+}
+
+.storm {
+  background: linear-gradient(180deg, #8482ba 0%, #adaae0 55%, #d6d5f0 100%);
+}
+
+.storm::before {
+  inset: -25%;
+  transform: rotate(15deg);
+  background-image:
+    radial-gradient(2px 16px at 20px 18px, rgb(255 255 255 / 92%) 55%, transparent 100%),
+    radial-gradient(1.8px 14px at 66px 58px, rgb(30 41 59 / 55%) 55%, transparent 100%),
+    radial-gradient(2px 17px at 112px 24px, rgb(255 255 255 / 90%) 55%, transparent 100%),
+    radial-gradient(1.8px 15px at 42px 88px, rgb(30 41 59 / 52%) 55%, transparent 100%),
+    radial-gradient(2px 16px at 92px 82px, rgb(255 255 255 / 88%) 55%, transparent 100%);
+  background-size: 135px 105px;
+  animation: fall105 0.4s linear infinite;
+}
+
+.storm::after {
+  background: radial-gradient(circle at 78% 18%, rgb(255 255 255 / 96%), rgb(255 255 255 / 42%));
+  opacity: 0;
+  animation: lightningFlash 4.8s ease-in-out infinite;
+}
+
+@keyframes sunSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes sunPulse {
+  0%,
+  100% {
+    opacity: 0.65;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes drift360 {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 360px 0;
+  }
+}
+
+@keyframes drift280 {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 280px 0;
+  }
+}
+
+@keyframes fall105 {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 0 105px;
+  }
+}
+
+@keyframes fall110 {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 0 110px;
+  }
+}
+
+@keyframes fall130 {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 0 130px;
+  }
+}
+
+@keyframes fall140 {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 0 140px;
+  }
+}
+
+@keyframes lightningFlash {
+  0%,
+  90%,
+  100% {
+    opacity: 0;
+  }
+  92% {
+    opacity: 0.85;
+  }
+  93.5% {
+    opacity: 0.1;
+  }
+  95% {
+    opacity: 0.7;
+  }
+  97% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop::before,
+  .backdrop::after {
+    animation: none;
+  }
+}

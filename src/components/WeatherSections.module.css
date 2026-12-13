@@ -1,0 +1,235 @@
+.searchForm {
+  background: var(--surface);
+  border: var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1rem 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem;
+}
+
+.fieldGroup {
+  display: grid;
+  gap: 0.3rem;
+  flex: 1 1 140px;
+  min-width: 0;
+}
+
+.unitsGroup {
+  display: grid;
+  gap: 0.3rem;
+  flex: 0 1 140px;
+}
+
+.label {
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}
+
+.input,
+.select {
+  width: 100%;
+  min-width: 0;
+  padding: 0.55rem 0.75rem;
+  border: var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
+  font-weight: 600;
+}
+
+.submitButton {
+  padding: 0.58rem 1.2rem;
+  border: var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--blue);
+  color: #ffffff;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: transform 80ms ease;
+}
+
+.submitButton:hover {
+  background: var(--blue-hover);
+}
+
+.submitButton:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+.statusText {
+  margin: 0;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.errorText {
+  margin: 0;
+  padding: 0.7rem 0.9rem;
+  border: var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--danger-bg);
+  color: var(--ink);
+  font-weight: 700;
+  box-shadow: var(--shadow-sm);
+}
+
+.candidateList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+}
+
+.candidateButton {
+  width: 100%;
+  max-width: 100%;
+  text-align: left;
+  overflow-wrap: anywhere;
+  padding: 0.65rem 0.9rem;
+  border: var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 80ms ease;
+}
+
+.candidateButton:hover {
+  background: var(--lime);
+}
+
+.weatherPanel {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.65rem;
+}
+
+.weatherHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.weatherHeading {
+  margin: 0;
+  font-size: 1.45rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.weatherMeta {
+  margin: 0;
+  display: inline-block;
+  width: fit-content;
+  padding: 0.18rem 0.6rem;
+  border: var(--border);
+  border-radius: 999px;
+  background: var(--lime);
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.weatherMain {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.2rem;
+}
+
+.weatherTemp {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.55rem;
+}
+
+.tempLabel {
+  width: 100%;
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
+.tempValue {
+  font-size: 2.65rem;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.codeTag {
+  padding: 0.12rem 0.45rem;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 50%);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.weatherHeroIcon {
+  font-size: 3.1rem;
+  line-height: 1;
+  filter: drop-shadow(2px 3px 0 rgb(20 20 20 / 20%));
+  animation: floatIcon 3.2s ease-in-out infinite;
+}
+
+.weatherFooter {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.conditionBadge {
+  padding: 0.2rem 0.65rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 80%);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.updatedBadge {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+@keyframes floatIcon {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .weatherHeroIcon {
+    animation: none;
+  }
+}
