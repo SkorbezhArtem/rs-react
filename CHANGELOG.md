@@ -174,3 +174,11 @@
 - **Decision & justification:** Switch `Save`, `Refresh`, and `Remove` to icon-only on narrow screens (`<= 560px`) using `sr-only` text labels so mobile cards stay compact without losing accessibility or breaking tests, and replace `Updated` inline with `Refreshing...` so cards do not jump.
 - **Concepts explained:** Hiding button text with visually-hidden CSS (`clip-path: inset(50%)`) instead of `display: none` keeps the accessible name intact for screen readers and RTL queries.
 - **TODO:** Commit, push, and verify the updated live deployment on GitHub Pages.
+
+## 2026-12-13 — Remove duplicate GitHub Pages workflow
+
+- **Did:** Removed the redundant `.github/workflows/deploy.yml` and reverted `base: '/rs-react/'` in `vite.config.ts` so the starter template's built-in `pages.yml` (`Deploy course modules to Pages` on `main`) is the single Pages publisher for `https://skorbezhartem.github.io/rs-react/functional-components/`. Verified `pnpm verify:harness`, `pnpm lint` (0 warnings), `pnpm format`, and `pnpm build`.
+- **Options considered:** Keep a custom `deploy.yml` in the working branch (causing two workflows to overwrite Pages) or rely solely on the course template's `pages.yml` workflow on `main`.
+- **Decision & justification:** Remove the custom `deploy.yml` and keep only the built-in course `pages.yml` workflow so there is no race between deployments and each module branch stays published under its own subpath (`/rs-react/functional-components/`).
+- **Concepts explained:** GitHub Pages deploys replace the entire site artifact; when a repository already has a `workflow_run`-triggered Pages workflow on `main`, adding a second Pages workflow in a feature branch creates a race condition.
+- **TODO:** Commit `ci: remove duplicate pages deploy workflow` and `docs: record deployment workflow cleanup`.
