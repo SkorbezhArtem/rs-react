@@ -35,3 +35,15 @@
 - **Decision & justification:** Followed the logged TanStack Router + `/characters?page=1` URL schema decisions.
 - **Concepts explained:** Why `<Link>` is used instead of `<a>` in SPAs; how `<Outlet />` renders matched child routes inside `RootLayout`; why `replace: true` is used for redirects; why `beforeLoad` enforces `?page=1` in the URL; TypeScript module augmentation (`Register`) for type-safe routes; why `App.test.tsx` needs async queries and `createMemoryHistory` with TanStack Router.
 - **TODO:** Decide unit testing strategy (Vitest/RTL + network mocking) and update/add router unit tests; implement Rick & Morty API client, character list + pagination, search, master-detail via nested `<Outlet />`, and Playwright E2E tests.
+
+## 2026-12-17 — Unit testing strategy (Vitest + RTL + MSW)
+
+- **Did:** Decided on the unit/RTL vs E2E testing boundary and network mocking tool; added unit tests for `validateCharactersSearch` (`src/router/searchParams.test.ts`) and routing behavior with `createMemoryHistory` (`src/App.test.tsx`). Verified `pnpm test` (8/8 passed), `pnpm lint`, and `pnpm format`.
+- **Options considered:**
+  - Network mocking for unit tests: MSW (`msw`) vs built-in Vitest mocks (`vi.spyOn(globalThis, 'fetch')` / `vi.mock`).
+  - Unit/RTL vs Playwright E2E split. Criteria: realism of HTTP testing, test speed, setup/maintenance cost, and keeping unit tests free of real network calls. Reading: `docs/README.md` (Vitest, React Testing Library, Playwright links).
+- **Decision & justification:**
+  - **Network mocking:** MSW — "When API requests appear, I'll use MSW. I already used it in the previous task and can verify requests and responses while the app calls `fetch` as usual."
+  - **Unit/RTL vs E2E split:** "In Vitest I'll test `validateCharactersSearch` directly, and with RTL I'll verify the `/` redirect, About page, and 404 (plus list/pagination/detail states later). In Playwright I'll cover browser user journeys: search resetting to page 1, pagination, opening/closing a detail card while preserving search & page, and direct navigation to an unknown URL."
+- **Concepts explained:** Why TanStack Router tests need async RTL queries (`findBy*`) and isolated `createMemoryHistory`.
+- **TODO:** Build the Rick & Morty API client (`src/api/`) and install/configure MSW for API tests; implement character list + URL-synced pagination, search, master-detail via nested `<Outlet />`; decide Playwright E2E spec structure and write E2E tests.
