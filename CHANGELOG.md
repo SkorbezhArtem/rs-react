@@ -1,1 +1,37 @@
 # Decision log — Character Catalog (Task 2)
+
+## 2026-12-16 — Router choice
+
+- **Did:** Decided on the client-side routing library for the Character Catalog SPA (no implementation code written yet).
+- **Options considered:** React Router vs TanStack Router. Criteria: API for nested layouts, path params, and search params; TypeScript typing; learning curve and setup cost; pairing with future course modules (state management & data queries); testability with Vitest + RTL. Reading: `docs/router.md` (_Getting Started_, _API Reference_) and TanStack Router official docs.
+- **Decision & justification:** TanStack Router — "I want to understand how to store app state in the URL and work with it in TypeScript. In this task, search and page number must be reflected in the address, so I want to try validating params at the route level and receiving `page` in components already as a number."
+- **Concepts explained:** How SPA client-side routing works, nested layouts with `<Outlet />`, path params vs search params, and conceptual differences between React Router and TanStack Router.
+- **TODO:** Confirm the API (e.g. Rick & Morty API); decide URL schema for pagination, search, and master-detail; decide route definition style in TanStack Router; decide unit and Playwright E2E testing strategy.
+
+## 2026-12-16 — URL schema (URL as source of truth)
+
+- **Did:** Decided on the URL structure for the paginated list, search filter, and master-detail view (no implementation code written yet).
+- **Options considered:** (1) Search params for list state + nested path param for detail (`/characters?page=2&search=rick` and `/characters/42?page=2&search=rick`); (2) Path params for page & detail + search param for search (`/page/2/42?search=rick`); (3) Everything in search params (`/?page=2&search=rick&details=42`). Criteria: compatibility with nested `<Outlet />` + route param requirement, shareable/bookmarkable links, browser back/forward behavior, preserving `page` and `search` when opening/closing details. Reading: `docs/router.md` (_Basic Routing_, _Navigation and Outlet_), TanStack Router docs (_Search Params_, _Path Params_).
+- **Decision & justification:** `/characters?page=2&search=rick` for the list and `/characters/42?page=2&search=rick` for the open detail card — "`page` (even `page=1`) and `search` describe the list state and stay preserved when opening and closing the detail card, while the character ID in the path opens a nested route and displays details beside the list via `<Outlet />`."
+- **Concepts explained:** URL as single source of truth, separation between list state in search params and nested detail route in path params.
+- **TODO:** Confirm API (Rick & Morty API); choose TanStack Router route definition style (code-based vs file-based); sketch component & data-flow plan; decide unit (Vitest/RTL) and E2E (Playwright) testing strategy.
+
+## 2026-12-16 — API choice, code-based routing, and architecture plan
+
+- **Did:** Finalized the data source, TanStack Router route configuration style, and high-level component/data-flow plan before writing implementation code.
+- **Options considered:**
+  - Data source: Rick & Morty API vs another key-free paginated API.
+  - Route definition in TanStack Router: code-based routing (`createRootRoute` / `createRoute`) vs file-based routing (`@tanstack/router-plugin`). Criteria: setup overhead (Vite/linter/generated files), clarity for a 4–5 route tree, and ease of testing with in-memory history in Vitest. Reading: TanStack Router docs (_File-Based Routing_, _Code-Based Routing_).
+- **Decision & justification:**
+  - **API:** Rick & Morty API — "It fits the catalog task out of the box: name search, pagination, and single-character fetch by ID, with no API key needed so I can focus on syncing list, search, and detail card with the browser URL."
+  - **Routing style:** Code-based routing — "There are few routes, and I want to describe them in TypeScript so I can see how the tree is built and why the detail card renders inside the catalog. `createRootRoute` and `createRoute` are enough, and in tests I can reuse the same route tree with an in-memory history."
+- **Concepts explained:** Code-based vs file-based route trees in TanStack Router; separating list and detail fetch/loading/error lifecycles.
+- **TODO:** Install `@tanstack/react-router`; build Step 1 (root layout, navigation, `/` redirect to `/characters?page=1`, `/about`, and 404); decide unit testing strategy (Vitest/RTL + network mocking) and Playwright E2E scope/structure.
+
+## 2026-12-17 — Router skeleton, layout, About, and 404 pages
+
+- **Did:** Installed `@tanstack/react-router`; implemented `RootLayout` (`<Outlet />` + nav links), `AboutPage`, `NotFoundPage`, `validateCharactersSearch` (`src/router/searchParams.ts`), placeholder `CharactersPage`, code-based route tree with `/` → `/characters?page=1` redirect and `page` URL normalization (`src/router/router.tsx`), and connected `<RouterProvider />` in `src/App.tsx`. Verified `pnpm build`, `pnpm lint`, and `pnpm format`.
+- **Options considered:** Implemented the code-based TanStack Router architecture and URL schema decided above.
+- **Decision & justification:** Followed the logged TanStack Router + `/characters?page=1` URL schema decisions.
+- **Concepts explained:** Why `<Link>` is used instead of `<a>` in SPAs; how `<Outlet />` renders matched child routes inside `RootLayout`; why `replace: true` is used for redirects; why `beforeLoad` enforces `?page=1` in the URL; TypeScript module augmentation (`Register`) for type-safe routes; why `App.test.tsx` needs async queries and `createMemoryHistory` with TanStack Router.
+- **TODO:** Decide unit testing strategy (Vitest/RTL + network mocking) and update/add router unit tests; implement Rick & Morty API client, character list + pagination, search, master-detail via nested `<Outlet />`, and Playwright E2E tests.
