@@ -10,6 +10,7 @@ import { RootLayout } from '../components/RootLayout';
 import { AboutPage } from '../pages/AboutPage';
 import { CharactersPage } from '../pages/CharactersPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
+import { CharacterDetailPage } from '../pages/CharacterDetailPage';
 import { validateCharactersSearch } from './searchParams';
 
 const rootRoute = createRootRoute({
@@ -39,12 +40,18 @@ const charactersRoute = createRoute({
 
     if (rawPage !== String(search.page)) {
       throw redirect({
-        to: '/characters',
+        to: location.pathname,
         search,
         replace: true,
       });
     }
   },
+});
+
+const characterDetailRoute = createRoute({
+  getParentRoute: () => charactersRoute,
+  path: '$characterId',
+  component: CharacterDetailPage,
 });
 
 const aboutRoute = createRoute({
@@ -53,7 +60,11 @@ const aboutRoute = createRoute({
   component: AboutPage,
 });
 
-const routeTree = rootRoute.addChildren([indexRoute, charactersRoute, aboutRoute]);
+const routeTree = rootRoute.addChildren([
+  indexRoute,
+  charactersRoute.addChildren([characterDetailRoute]),
+  aboutRoute,
+]);
 
 export function createAppRouter(history?: RouterHistory) {
   return createRouter({

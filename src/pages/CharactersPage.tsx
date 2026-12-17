@@ -7,7 +7,8 @@ import { useCharacters } from '../hooks/useCharacters';
 import { SearchBar } from '../components/SearchBar';
 
 export function CharactersPage() {
-  const { page, search } = useSearch({ from: '/characters' });
+  const searchParams = useSearch({ from: '/characters' });
+  const { page, search } = searchParams;
   const navigate = useNavigate({ from: '/characters' });
   const { characters, totalPages, isLoading, error } = useCharacters({
     page,
@@ -39,7 +40,7 @@ export function CharactersPage() {
   } else {
     content = (
       <>
-        <CharacterList characters={characters} />
+        <CharacterList characters={characters} search={searchParams} />
         <Pagination currentPage={page} totalPages={totalPages} onPageChange={handlePageChange} />
       </>
     );
