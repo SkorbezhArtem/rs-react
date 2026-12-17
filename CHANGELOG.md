@@ -63,3 +63,11 @@
 - **Decision & justification:** Kept `Pagination` router-agnostic via `onPageChange`, updated `page` through functional `navigate({ search: (prev) => ({ ...prev, page }) })` so existing `search` params stay intact, and derived `isLoading` from the memoized request object (`state?.request !== request`) to satisfy React 19's `set-state-in-effect` rule cleanly.
 - **Concepts explained:** Derived loading state vs synchronous `setState` in `useEffect` (React 19 `set-state-in-effect`), `AbortController` request cancellation in effects, semantic `<output>` element for loading status (`jsx-a11y/prefer-tag-over-role`), functional search param updates in TanStack Router.
 - **TODO:** Implement search input reflected in URL (resetting `page` to 1), master-detail route (`/characters/$id`) via nested `<Outlet />`, CSS Modules styling, and Playwright E2E tests.
+
+## 2026-12-17 — URL-synced search with page reset
+
+- **Did:** Created the controlled `SearchBar` component (`src/components/SearchBar.tsx`) with submit and `Clear` controls, connected it in `CharactersPage` (`src/pages/CharactersPage.tsx`) using `key={search ?? ''}` to stay synced with URL changes (including back/forward navigation) without `setState` in `useEffect`, and ensured every new search or clear resets `page` to `1` in the URL. Added 2 search/clear tests in `src/pages/CharactersPage.test.tsx`. Verified `pnpm build`, `pnpm lint` (0 warnings), `pnpm format`, and `pnpm test` (20/20 passed).
+- **Options considered:** Followed the logged `/characters?page=1&search=...` URL schema and Feature 3/5 requirements.
+- **Decision & justification:** Submitted searches via form submit (avoiding extra requests on every keystroke), trimmed whitespace, omitted empty `search` from the URL, and synced input state with URL changes via React `key={search ?? ''}`.
+- **Concepts explained:** Synchronizing controlled input state with URL changes using React's `key` prop instead of `setState` inside `useEffect`; resetting pagination (`page: 1`) when search filters change.
+- **TODO:** Implement the nested master-detail route (`/characters/$characterId`) rendered beside the list via `<Outlet />`, decide Playwright E2E spec structure and write E2E tests, add CSS Modules styling, and verify SPA deployment.
