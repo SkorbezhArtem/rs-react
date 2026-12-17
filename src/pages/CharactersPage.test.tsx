@@ -1,0 +1,107 @@
+import { createMemoryHistory, RouterProvider } from '@tanstack/react-router';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw/http';
+import { describe, expect, it } from 'vitest';
+
+import type { Character } from '../api/rickAndMorty';
+import { createAppRouter } from '../router/router';
+import { server } from '../test/server';
+
+const endpoint = 'https://rickandmortyapi.com/api/character';
+
+function renderCatalog(initialPath = '/characters?page=1') {
+  const history = createMemoryHistory({ initialEntries: [initialPath] });
+  const router = createAppRouter(history);
+
+  render(<RouterProvider router={router} />);
+
+  return { router };
+}
+
+function makeCharacter(id: number, name: string): Character {
+  return {
+    id,
+    name,
+    status: 'Alive',
+    species: 'Human',
+    type: '',
+    gender: 'Male',
+    origin: { name: 'Earth' },
+    location: { name: 'Earth' },
+    image: `${endpoint}/avatar/${id}.jpeg`,
+    episode: [],
+  };
+}
+
+function mockCatalog(totalPages = 2) {
+  server.use(
+    http.get(endpoint, ({ request }) => {
+      const page = new URL(request.url).searchParams.get('page');
+      const character =
+        page === '2' ? makeCharacter(2, 'Morty Smith') : makeCharacter(1, 'Rick Sanchez');
+
+      return HttpResponse.json({
+        info: {
+          count: totalPages === 1 ? 1 : 21,
+          pages: totalPages,
+          next: page === '1' && totalPages > 1 ? `${endpoint}?page=2` : null,
+          prev: page === '2' ? `${endpoint}?page=1` : null,
+        },
+        results: [character],
+      });
+    }),
+  );
+}
+
+describe('Catalog pagination', () => {
+  it('renders the first page with the correct button states', async () => {
+    mockCatalog();
+    renderCatalog();
+
+    await screen.findByRole('heading', { name: 'Rick Sanchez' });
+
+    expect(screen.getByText('Page 1 of 2')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Next' })).toBeEnabled();
+  });
+
+  it('syncs the page in the URL when clicking Next and Previous', async () => {
+    const user = userEvent.setup();
+    mockCatalog();
+    const { router } = renderCatalog();
+
+    await user.click(await screen.findByRole('button', { name: 'Next' }));
+    await screen.findByRole('heading', { name: 'Morty Smith' });
+
+    expect(router.state.location.search).toEqual({ page: 2 });
+    expect(screen.getByText('Page 2 of 2')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Previous' }));
+    await screen.findByRole('heading', { name: 'Rick Sanchez' });
+
+    expect(router.state.location.search).toEqual({ page: 1 });
+    expect(screen.getByText('Page 1 of 2')).toBeInTheDocument();
+  });
+});
+
+describe('Catalog without pagination', () => {
+  it('shows an error and hides pagination when the API returns 500', async () => {
+    server.use(http.get(endpoint, () => new HttpResponse(null, { status: 500 })));
+    renderCatalog();
+
+    const alert = await screen.findByRole('alert');
+
+    expect(alert).toHaveTextContent('Failed to load characters (HTTP 500)');
+    expect(screen.queryByRole('navigation', { name: 'Pagination' })).toBeNull();
+  });
+
+  it('renders a single page without pagination', async () => {
+    mockCatalog(1);
+    renderCatalog();
+
+    await screen.findByRole('heading', { name: 'Rick Sanchez' });
+
+    expect(screen.queryByRole('navigation', { name: 'Pagination' })).toBeNull();
+  });
+});

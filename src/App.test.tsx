@@ -1,8 +1,9 @@
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
-
+import { describe, expect, it, beforeEach } from 'vitest';
+import { http, HttpResponse } from 'msw/http';
+import { server } from './test/server';
 import { createAppRouter } from './router/router';
 
 function renderAt(initialPath: string) {
@@ -14,13 +15,26 @@ function renderAt(initialPath: string) {
   return { router };
 }
 
+function mockEmptyCatalog() {
+  server.use(
+    http.get('https://rickandmortyapi.com/api/character', () =>
+      HttpResponse.json({
+        info: { count: 0, pages: 0, next: null, prev: null },
+        results: [],
+      }),
+    ),
+  );
+}
+
 describe('App routing', () => {
+  beforeEach(mockEmptyCatalog);
+
   it('redirects from the root to the first catalog page', async () => {
     const { router } = renderAt('/');
 
     await screen.findByRole('heading', { name: 'Character Catalog' });
 
-    expect(screen.getByText('Page: 1').textContent).toBe('Page: 1');
+    await screen.findByText('No characters found.');
     expect(router.state.location.pathname).toBe('/characters');
     expect(router.state.location.search).toEqual({ page: 1 });
   });
@@ -30,8 +44,9 @@ describe('App routing', () => {
 
     await screen.findByRole('heading', { name: 'Character Catalog' });
 
-    expect(screen.getByText('Page: 1').textContent).toBe('Page: 1');
+    await screen.findByText('No characters found.');
     expect(router.state.location.search).toEqual({ page: 1 });
+    expect(new URLSearchParams(router.state.location.searchStr).get('page')).toBe('1');
   });
 
   it('opens the About page from the navigation', async () => {
@@ -40,13 +55,9 @@ describe('App routing', () => {
 
     await screen.findByRole('heading', { name: 'Character Catalog' });
     await user.click(screen.getByRole('link', { name: 'About' }));
-
     await screen.findByRole('heading', { name: 'About' });
 
-    const courseLink = screen.getByRole('link', {
-      name: 'RS School React course',
-    });
-
+    const courseLink = screen.getByRole('link', { name: 'RS School React course' });
     expect(courseLink.getAttribute('href')).toBe('https://rs.school/courses/reactjs');
   });
 
