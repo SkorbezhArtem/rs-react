@@ -47,3 +47,11 @@
   - **Unit/RTL vs E2E split:** "In Vitest I'll test `validateCharactersSearch` directly, and with RTL I'll verify the `/` redirect, About page, and 404 (plus list/pagination/detail states later). In Playwright I'll cover browser user journeys: search resetting to page 1, pagination, opening/closing a detail card while preserving search & page, and direct navigation to an unknown URL."
 - **Concepts explained:** Why TanStack Router tests need async RTL queries (`findBy*`) and isolated `createMemoryHistory`.
 - **TODO:** Build the Rick & Morty API client (`src/api/`) and install/configure MSW for API tests; implement character list + URL-synced pagination, search, master-detail via nested `<Outlet />`; decide Playwright E2E spec structure and write E2E tests.
+
+## 2026-12-17 — Rick & Morty API client and MSW test setup
+
+- **Did:** Implemented the typed Rick & Morty API client (`src/api/rickAndMorty.ts`) with `fetchCharacters` (pagination, name filter, `AbortSignal`, and mapping HTTP 404 to an empty result list) and `fetchCharacterById` (404 → `Character not found`, `AbortSignal`). Installed `msw`, created the shared test server (`src/test/server.ts`), wired MSW lifecycle hooks and a jsdom `window.scrollTo` stub in `vitest.setup.ts`, and wrote 6 MSW-backed API unit tests (`src/api/rickAndMorty.test.ts`). Verified `pnpm build`, `pnpm lint` (0 warnings), `pnpm format`, and `pnpm test` (14/14 passed).
+- **Options considered:** Followed the previously logged Rick & Morty API and MSW decisions.
+- **Decision & justification:** Implemented the API layer cleanly separated from UI/router and mocked HTTP via MSW with strict unhandled-request checks so unit tests never hit the real network.
+- **Concepts explained:** Rick & Morty API response shape and its HTTP 404 behavior on empty search results; passing `AbortSignal` into `fetch` for request cancellation; MSW v3 server lifecycle (`beforeAll` / `afterEach` / `afterAll`) and `onUnhandledFrame: 'error'`.
+- **TODO:** Implement the character list and URL-synced pagination on `CharactersPage`, then search in URL (resetting page to 1), master-detail via nested `<Outlet />`, styling, and Playwright E2E tests.
