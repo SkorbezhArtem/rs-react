@@ -105,3 +105,50 @@ describe('Catalog without pagination', () => {
     expect(screen.queryByRole('navigation', { name: 'Pagination' })).toBeNull();
   });
 });
+
+describe('Catalog search', () => {
+  it('updates the search URL and resets pagination to page 1', async () => {
+    const user = userEvent.setup();
+
+    server.use(
+      http.get(endpoint, ({ request }) => {
+        const { searchParams } = new URL(request.url);
+        const isFirstPageOfRickSearch =
+          searchParams.get('name') === 'rick' && searchParams.get('page') === '1';
+
+        return HttpResponse.json({
+          info: { count: 21, pages: 2, next: null, prev: null },
+          results: [
+            isFirstPageOfRickSearch
+              ? makeCharacter(3, 'Pickle Rick')
+              : makeCharacter(2, 'Morty Smith'),
+          ],
+        });
+      }),
+    );
+
+    const { router } = renderCatalog('/characters?page=2');
+
+    await screen.findByRole('heading', { name: 'Morty Smith' });
+    await user.type(screen.getByLabelText('Search characters'), 'rick');
+    await user.click(screen.getByRole('button', { name: 'Search' }));
+    await screen.findByRole('heading', { name: 'Pickle Rick' });
+
+    expect(router.state.location.search).toEqual({ page: 1, search: 'rick' });
+  });
+
+  it('clears the search and returns to page 1', async () => {
+    const user = userEvent.setup();
+    mockCatalog();
+    const { router } = renderCatalog('/characters?page=2&search=rick');
+
+    await screen.findByRole('heading', { name: 'Morty Smith' });
+    expect(screen.getByLabelText('Search characters')).toHaveValue('rick');
+
+    await user.click(screen.getByRole('button', { name: 'Clear' }));
+    await screen.findByRole('heading', { name: 'Rick Sanchez' });
+
+    expect(router.state.location.search).toEqual({ page: 1 });
+    expect(screen.getByLabelText('Search characters')).toHaveValue('');
+  });
+});
