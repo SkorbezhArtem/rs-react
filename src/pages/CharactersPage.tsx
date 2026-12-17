@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { CharacterList } from '../components/CharacterList';
 import { Pagination } from '../components/Pagination';
 import { useCharacters } from '../hooks/useCharacters';
+import { SearchBar } from '../components/SearchBar';
 
 export function CharactersPage() {
   const { page, search } = useSearch({ from: '/characters' });
@@ -16,6 +17,14 @@ export function CharactersPage() {
   function handlePageChange(nextPage: number) {
     void navigate({
       search: (previous) => ({ ...previous, page: nextPage }),
+    });
+  }
+
+  function handleSearch(query: string) {
+    const trimmed = query.trim();
+
+    void navigate({
+      search: trimmed ? { page: 1, search: trimmed } : { page: 1 },
     });
   }
 
@@ -39,6 +48,7 @@ export function CharactersPage() {
   return (
     <section>
       <h1>Character Catalog</h1>
+      <SearchBar key={search ?? ''} initialValue={search ?? ''} onSearch={handleSearch} />
       {content}
       <Outlet />
     </section>
