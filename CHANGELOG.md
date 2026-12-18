@@ -79,3 +79,13 @@
 - **Decision & justification:** Kept the character list mounted while rendering details via `<Outlet />`, preserved `page` and `search` on both opening (`<Link search={search}>`) and closing (`navigate({ to: '/characters', search })`), and preserved `location.pathname` in `charactersRoute.beforeLoad` for direct detail URL visits.
 - **Concepts explained:** Nested child routes (`charactersRoute.addChildren([characterDetailRoute])`), reading path params via `useParams` alongside parent search params via `useSearch`, preserving pathname on `beforeLoad` redirects, scoping RTL assertions with `within(panel)`.
 - **TODO:** Decide Playwright E2E scope & spec structure (page-object helper vs inline selectors) and write E2E tests in `e2e/`; style the app with CSS Modules; verify SPA fallback and deployment.
+
+## 2026-12-18 — Playwright E2E scope and structure
+
+- **Did:** Decided on the Playwright E2E spec organization and API mocking strategy; replaced `e2e/example.spec.ts` with 5 user-journey specs in `e2e/catalog.spec.ts` covering `/` redirect + pagination, search resetting to page 1 + `Clear`, opening/closing character details while preserving `page` and `search`, navigating to About, and direct visits to a 404 route. Verified `pnpm lint` (0 warnings), `pnpm format`, and `pnpm e2e` against `pnpm build && pnpm preview` (5/5 passed in Chromium).
+- **Options considered:**
+  - Spec structure: Page Object helper vs inline role/label locators directly in test files.
+  - Network in E2E: intercepting Rick & Morty API with `page.route()` vs calling the live external API. Criteria: number of user journeys (4–5), readability and maintenance cost, keeping tests focused on user-visible behavior (`getByRole`, `getByLabel`, `toHaveURL`), and deterministic CI runs. Reading: `docs/README.md` (Playwright docs — _Writing tests_, _Locators_, _Page object models_, _Mock APIs_).
+- **Decision & justification:** Inline role/label locators + `page.route()` interception — "I choose inline locators (`getByRole`, `getByLabel`) because there are few scenarios and it's easier to read tests when user actions and assertions are right next to each other. I'll intercept Rick & Morty API requests with `page.route()` so every CI run gets deterministic data for search, pagination, and detail cards."
+- **Concepts explained:** Role/label-based locators in Playwright, deterministic E2E testing with `page.route()` (including inline data-URI images and CORS headers), running E2E against the production preview build (`pnpm build && pnpm preview`).
+- **TODO:** Style the application with CSS Modules (including side-by-side master-detail layout and responsive design); verify SPA fallback on GitHub Pages deployment.
