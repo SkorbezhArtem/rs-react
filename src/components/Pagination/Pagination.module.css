@@ -1,0 +1,44 @@
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.button {
+  padding: 8px 16px;
+  background: var(--bg-card);
+  border: 1.5px solid var(--border-ink);
+  border-radius: var(--radius-sm);
+  box-shadow: 2px 2px 0 rgba(31, 36, 40, 0.14);
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition:
+    transform 0.12s ease,
+    background-color 0.12s ease;
+}
+
+.button:hover:not(:disabled) {
+  background: var(--portal-bg);
+  color: var(--portal-ink);
+  transform: translate(-1px, -1px);
+}
+
+.button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.indicator {
+  padding: 6px 14px;
+  background: var(--bg-card-tint);
+  border: 1.5px dashed var(--border-soft);
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink);
+}

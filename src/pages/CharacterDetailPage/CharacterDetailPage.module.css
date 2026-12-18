@@ -1,0 +1,126 @@
+.panel {
+  position: sticky;
+  top: 20px;
+  padding: 20px;
+  background: var(--bg-card);
+  border: 2px solid var(--border-ink);
+  border-radius: var(--radius-md);
+  box-shadow: 5px 5px 0 rgba(31, 36, 40, 0.16);
+}
+
+.panel::before,
+.panel::after {
+  content: '';
+  position: absolute;
+  width: 48px;
+  height: 14px;
+  background: var(--tape-bg);
+  border: 1px solid var(--tape-border);
+  pointer-events: none;
+}
+
+.panel::before {
+  top: -8px;
+  left: 18px;
+  transform: rotate(-7deg);
+}
+
+.panel::after {
+  top: -8px;
+  right: 18px;
+  transform: rotate(6deg);
+}
+
+.topBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1.5px dashed var(--border-soft);
+}
+
+.kicker {
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.closeButton {
+  padding: 6px 12px;
+  background: var(--bg-card-tint);
+  border: 1.5px solid var(--border-ink);
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.closeButton:hover {
+  background: var(--dead-bg);
+  color: var(--dead-ink);
+}
+
+.portraitFrame {
+  padding: 8px;
+  background: var(--bg-paper);
+  border: 1.5px solid var(--border-ink);
+  border-radius: var(--radius-sm);
+  margin-bottom: 14px;
+}
+
+.avatar {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 2px;
+  border: 1px solid var(--border-soft);
+}
+
+.name {
+  margin: 0 0 12px;
+  font-size: 1.35rem;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.detailsList {
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px 14px;
+  font-size: 0.92rem;
+}
+
+.detailsList dt {
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.detailsList dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.status {
+  display: block;
+  padding: 16px 0;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.error {
+  margin: 0;
+  padding: 12px;
+  background: var(--dead-bg);
+  border: 1.5px solid var(--border-ink);
+  border-radius: var(--radius-sm);
+  color: var(--dead-ink);
+  font-weight: 600;
+}

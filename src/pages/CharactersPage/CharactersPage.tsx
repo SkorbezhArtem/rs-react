@@ -1,0 +1,102 @@
+import { Outlet, useNavigate, useSearch } from '@tanstack/react-router';
+
+import type { Character } from '../../api/rickAndMorty';
+import { CharacterList } from '../../components/CharacterList/CharacterList';
+import { Pagination } from '../../components/Pagination/Pagination';
+import { SearchBar } from '../../components/SearchBar/SearchBar';
+import { useCharacters } from '../../hooks/useCharacters';
+import type { CharactersSearch } from '../../router/searchParams';
+import styles from './CharactersPage.module.css';
+
+interface CatalogContentProps {
+  characters: Character[];
+  error: string | null;
+  isLoading: boolean;
+  onPageChange: (page: number) => void;
+  searchParams: CharactersSearch;
+  totalPages: number;
+}
+
+function CatalogContent({
+  characters,
+  error,
+  isLoading,
+  onPageChange,
+  searchParams,
+  totalPages,
+}: CatalogContentProps) {
+  if (isLoading) {
+    return <output className={styles.statusBox}>Loading characters...</output>;
+  }
+
+  if (error !== null) {
+    return (
+      <p className={styles.errorBox} role="alert">
+        {error}
+      </p>
+    );
+  }
+
+  if (characters.length === 0) {
+    return <p className={styles.emptyBox}>No characters found.</p>;
+  }
+
+  return (
+    <>
+      <CharacterList characters={characters} search={searchParams} />
+      <Pagination
+        currentPage={searchParams.page}
+        totalPages={totalPages}
+        onPageChange={onPageChange}
+      />
+    </>
+  );
+}
+
+export function CharactersPage() {
+  const searchParams = useSearch({ from: '/characters' });
+  const { page, search } = searchParams;
+  const navigate = useNavigate({ from: '/characters' });
+  const { characters, totalPages, isLoading, error } = useCharacters({
+    page,
+    ...(search === undefined ? {} : { search }),
+  });
+
+  function handlePageChange(nextPage: number) {
+    void navigate({
+      search: (previous) => ({ ...previous, page: nextPage }),
+    });
+  }
+
+  function handleSearch(query: string) {
+    const trimmed = query.trim();
+
+    void navigate({
+      search: trimmed ? { page: 1, search: trimmed } : { page: 1 },
+    });
+  }
+
+  return (
+    <section className={styles.page}>
+      <div className={styles.banner}>
+        <h1 className={styles.title}>Character Catalog</h1>
+      </div>
+
+      <SearchBar key={search ?? ''} initialValue={search ?? ''} onSearch={handleSearch} />
+
+      <div className={styles.workspace}>
+        <div className={styles.listColumn}>
+          <CatalogContent
+            characters={characters}
+            error={error}
+            isLoading={isLoading}
+            onPageChange={handlePageChange}
+            searchParams={searchParams}
+            totalPages={totalPages}
+          />
+        </div>
+        <Outlet />
+      </div>
+    </section>
+  );
+}

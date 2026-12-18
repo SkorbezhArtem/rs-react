@@ -1,0 +1,95 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.banner {
+  padding: 20px 24px;
+  background-color: var(--bg-card);
+  background-image:
+    radial-gradient(
+      circle at 12% 50%,
+      rgba(182, 232, 160, 0.45) 0,
+      rgba(182, 232, 160, 0.45) 42px,
+      transparent 43px
+    ),
+    radial-gradient(
+      circle at 89% 55%,
+      rgba(164, 214, 240, 0.35) 0,
+      rgba(164, 214, 240, 0.35) 54px,
+      transparent 55px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(31, 36, 40, 0.03),
+      rgba(31, 36, 40, 0.03) 6px,
+      transparent 6px,
+      transparent 14px
+    );
+  border: 2px solid var(--border-ink);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-ink);
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 2.15rem);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.workspace:has(> aside) {
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+}
+
+.listColumn {
+  min-width: 0;
+}
+
+.statusBox,
+.errorBox,
+.emptyBox {
+  margin: 0;
+  padding: 20px;
+  background: var(--bg-card);
+  border: 1.5px solid var(--border-ink);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-ink);
+  text-align: center;
+  font-weight: 600;
+}
+
+.statusBox {
+  display: block;
+  color: var(--ink-muted);
+}
+
+.errorBox {
+  background: var(--dead-bg);
+  color: var(--dead-ink);
+}
+
+.emptyBox {
+  color: var(--ink-muted);
+}
+
+@media (max-width: 900px) {
+  .workspace:has(> aside) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .workspace > aside {
+    order: -1;
+    position: static;
+  }
+}
