@@ -89,3 +89,11 @@
 - **Decision & justification:** Inline role/label locators + `page.route()` interception — "I choose inline locators (`getByRole`, `getByLabel`) because there are few scenarios and it's easier to read tests when user actions and assertions are right next to each other. I'll intercept Rick & Morty API requests with `page.route()` so every CI run gets deterministic data for search, pagination, and detail cards."
 - **Concepts explained:** Role/label-based locators in Playwright, deterministic E2E testing with `page.route()` (including inline data-URI images and CORS headers), running E2E against the production preview build (`pnpm build && pnpm preview`).
 - **TODO:** Style the application with CSS Modules (including side-by-side master-detail layout and responsive design); verify SPA fallback on GitHub Pages deployment.
+
+## 2026-12-18 — Component and page folder structure refactor
+
+- **Did:** Organized all UI components (`CharacterList`, `Pagination`, `RootLayout`, `SearchBar`) and pages (`AboutPage`, `CharacterDetailPage`, `CharactersPage`, `NotFoundPage`) into dedicated folders alongside their tests using `git mv`, and updated relative imports across `src/`. Verified `pnpm build`, `pnpm lint` (0 warnings), `pnpm format`, and `pnpm test` (23/23 passed).
+- **Options considered:** Flat `src/components/` & `src/pages/` with sibling `.module.css` files vs dedicated per-component/per-page folders. Visual theme selection.
+- **Decision & justification:** Dedicated folders per component and page — "To avoid clutter before adding styles, each component and page gets its own folder so its code, CSS Module, and tests live cleanly together." Visual theme: Deferred by student — will pick the theme before writing the CSS Modules.
+- **Concepts explained:** Colocating component code, CSS Modules, and tests in per-component folders while keeping cross-component style boundaries strict.
+- **TODO:** Choose visual theme and style the app with CSS Modules (including side-by-side master-detail layout); configure/verify SPA fallback for GitHub Pages deployment and run final checks.
