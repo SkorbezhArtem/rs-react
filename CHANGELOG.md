@@ -105,3 +105,11 @@
 - **Decision & justification:** Laboratory Notebook / Sketchbook theme with CSS Modules — student chose a warm graph-paper notebook aesthetic with CSS tape/paperclip accents and a compressed custom WebP illustration on 404 (cropped & converted from 2.52 MB PNG to 71 KB WebP), sticky right-hand detail panel on desktop (full-width list when closed), detail panel ordered above the list on mobile right under search so it's easy to spot with 20 items, four real-stack badges on About (`React 19`, `TypeScript`, `TanStack Router`, `CSS Modules`), and preserving all existing controls and accessible names tested by Vitest and Playwright.
 - **Concepts explained:** CSS Modules scoping per component folder, `:has(> aside)` for adaptive master-detail grid columns, `order: -1` for mobile-first detail visibility without changing DOM order, TanStack Router `[data-status="active"]` link styling, WCAG-friendly contrast and `focus-visible` states.
 - **TODO:** Configure/verify SPA fallback for GitHub Pages deployment, run full verification (`build`, `lint`, `format`, `coverage`, `e2e`), and open PR into `routing`.
+
+## 2026-12-19 — Portal SVG favicon and final verification
+
+- **Did:** Added a custom portal SVG favicon (`public/favicon.svg`) matching the notebook theme and linked it in `index.html`. Ran the full pre-PR verification suite: `pnpm verify:harness`, `pnpm format`, `pnpm lint` (0 warnings, 0 errors), `pnpm build --base=/rs-react/routing/` (confirmed `/rs-react/routing/favicon.svg` and asset paths), `pnpm coverage` (23/23 tests passed; 95.23% statements, 85.71% branches, 97.77% functions, 95.12% lines), and `pnpm e2e` (5/5 passed against `pnpm build && pnpm preview`).
+- **Options considered:** Inline SVG favicon in `public/favicon.svg` rewritten by Vite `base` vs static PNG icon.
+- **Decision & justification:** Used a lightweight SVG favicon in `public/favicon.svg` so it stays crisp at all DPIs and automatically resolves under `/rs-react/routing/favicon.svg` on GitHub Pages.
+- **Concepts explained:** How Vite rewrites `public/` asset URLs in `index.html` when building with `--base`.
+- **TODO:** Push `routing_SkorbezhArtem`, confirm the live GitHub Pages deployment at `https://skorbezhartem.github.io/rs-react/routing/`, and open the Pull Request into `routing`.
