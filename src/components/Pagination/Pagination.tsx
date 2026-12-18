@@ -1,3 +1,5 @@
+import styles from './Pagination.module.css';
+
 interface PaginationProps {
   currentPage: number;
   totalPages: number;
@@ -10,8 +12,9 @@ export function Pagination({ currentPage, totalPages, onPageChange }: Pagination
   }
 
   return (
-    <nav aria-label="Pagination">
+    <nav className={styles.nav} aria-label="Pagination">
       <button
+        className={styles.button}
         type="button"
         disabled={currentPage <= 1}
         onClick={() => onPageChange(currentPage - 1)}
@@ -19,11 +22,12 @@ export function Pagination({ currentPage, totalPages, onPageChange }: Pagination
         Previous
       </button>
 
-      <span>
+      <span className={styles.indicator}>
         Page {currentPage} of {totalPages}
       </span>
 
       <button
+        className={styles.button}
         type="button"
         disabled={currentPage >= totalPages}
         onClick={() => onPageChange(currentPage + 1)}

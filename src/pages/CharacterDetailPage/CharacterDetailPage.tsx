@@ -2,14 +2,24 @@ import { useNavigate, useParams, useSearch } from '@tanstack/react-router';
 
 import type { Character } from '../../api/rickAndMorty';
 import { useCharacterDetail } from '../../hooks/useCharacterDetail';
+import styles from './CharacterDetailPage.module.css';
 
 function CharacterDetails({ character }: { character: Character }) {
   return (
     <>
-      <img src={character.image} alt={character.name} width={128} height={128} />
-      <h2>{character.name}</h2>
+      <div className={styles.portraitFrame}>
+        <img
+          className={styles.avatar}
+          src={character.image}
+          alt={character.name}
+          width={240}
+          height={240}
+        />
+      </div>
 
-      <dl>
+      <h2 className={styles.name}>{character.name}</h2>
+
+      <dl className={styles.detailsList}>
         <dt>Status</dt>
         <dd>{character.status}</dd>
 
@@ -43,13 +53,20 @@ export function CharacterDetailPage() {
   }
 
   return (
-    <aside aria-label="Character details">
-      <button type="button" onClick={handleClose}>
-        Close
-      </button>
+    <aside className={styles.panel} aria-label="Character details">
+      <div className={styles.topBar}>
+        <span className={styles.kicker}>Subject Dossier</span>
+        <button className={styles.closeButton} type="button" onClick={handleClose}>
+          Close
+        </button>
+      </div>
 
-      {isLoading && <output>Loading character details...</output>}
-      {error !== null && <p role="alert">{error}</p>}
+      {isLoading && <output className={styles.status}>Loading character details...</output>}
+      {error !== null && (
+        <p className={styles.error} role="alert">
+          {error}
+        </p>
+      )}
       {character !== null && <CharacterDetails character={character} />}
     </aside>
   );

@@ -1,10 +1,57 @@
 import { Outlet, useNavigate, useSearch } from '@tanstack/react-router';
-import type { ReactNode } from 'react';
 
+import type { Character } from '../../api/rickAndMorty';
 import { CharacterList } from '../../components/CharacterList/CharacterList';
 import { Pagination } from '../../components/Pagination/Pagination';
 import { SearchBar } from '../../components/SearchBar/SearchBar';
 import { useCharacters } from '../../hooks/useCharacters';
+import type { CharactersSearch } from '../../router/searchParams';
+import styles from './CharactersPage.module.css';
+
+interface CatalogContentProps {
+  characters: Character[];
+  error: string | null;
+  isLoading: boolean;
+  onPageChange: (page: number) => void;
+  searchParams: CharactersSearch;
+  totalPages: number;
+}
+
+function CatalogContent({
+  characters,
+  error,
+  isLoading,
+  onPageChange,
+  searchParams,
+  totalPages,
+}: CatalogContentProps) {
+  if (isLoading) {
+    return <output className={styles.statusBox}>Loading characters...</output>;
+  }
+
+  if (error !== null) {
+    return (
+      <p className={styles.errorBox} role="alert">
+        {error}
+      </p>
+    );
+  }
+
+  if (characters.length === 0) {
+    return <p className={styles.emptyBox}>No characters found.</p>;
+  }
+
+  return (
+    <>
+      <CharacterList characters={characters} search={searchParams} />
+      <Pagination
+        currentPage={searchParams.page}
+        totalPages={totalPages}
+        onPageChange={onPageChange}
+      />
+    </>
+  );
+}
 
 export function CharactersPage() {
   const searchParams = useSearch({ from: '/characters' });
@@ -29,29 +76,27 @@ export function CharactersPage() {
     });
   }
 
-  let content: ReactNode;
-
-  if (isLoading) {
-    content = <output>Loading characters...</output>;
-  } else if (error !== null) {
-    content = <p role="alert">{error}</p>;
-  } else if (characters.length === 0) {
-    content = <p>No characters found.</p>;
-  } else {
-    content = (
-      <>
-        <CharacterList characters={characters} search={searchParams} />
-        <Pagination currentPage={page} totalPages={totalPages} onPageChange={handlePageChange} />
-      </>
-    );
-  }
-
   return (
-    <section>
-      <h1>Character Catalog</h1>
+    <section className={styles.page}>
+      <div className={styles.banner}>
+        <h1 className={styles.title}>Character Catalog</h1>
+      </div>
+
       <SearchBar key={search ?? ''} initialValue={search ?? ''} onSearch={handleSearch} />
-      {content}
-      <Outlet />
+
+      <div className={styles.workspace}>
+        <div className={styles.listColumn}>
+          <CatalogContent
+            characters={characters}
+            error={error}
+            isLoading={isLoading}
+            onPageChange={handlePageChange}
+            searchParams={searchParams}
+            totalPages={totalPages}
+          />
+        </div>
+        <Outlet />
+      </div>
     </section>
   );
 }
