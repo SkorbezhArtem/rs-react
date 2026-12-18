@@ -4,9 +4,9 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw/http';
 import { describe, expect, it } from 'vitest';
 
-import type { Character } from '../api/rickAndMorty';
-import { createAppRouter } from '../router/router';
-import { server } from '../test/server';
+import type { Character } from '../../api/rickAndMorty';
+import { createAppRouter } from '../../router/router';
+import { server } from '../../test/server';
 
 const endpoint = 'https://rickandmortyapi.com/api/character';
 

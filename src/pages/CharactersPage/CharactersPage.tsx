@@ -1,10 +1,10 @@
 import { Outlet, useNavigate, useSearch } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 
-import { CharacterList } from '../components/CharacterList';
-import { Pagination } from '../components/Pagination';
-import { useCharacters } from '../hooks/useCharacters';
-import { SearchBar } from '../components/SearchBar';
+import { CharacterList } from '../../components/CharacterList/CharacterList';
+import { Pagination } from '../../components/Pagination/Pagination';
+import { SearchBar } from '../../components/SearchBar/SearchBar';
+import { useCharacters } from '../../hooks/useCharacters';
 
 export function CharactersPage() {
   const searchParams = useSearch({ from: '/characters' });

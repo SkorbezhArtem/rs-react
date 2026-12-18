@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router';
 
-import type { Character } from '../api/rickAndMorty';
-import type { CharactersSearch } from '../router/searchParams';
+import type { Character } from '../../api/rickAndMorty';
+import type { CharactersSearch } from '../../router/searchParams';
 
 interface CharacterListProps {
   characters: Character[];

@@ -1,7 +1,7 @@
 import { useNavigate, useParams, useSearch } from '@tanstack/react-router';
 
-import type { Character } from '../api/rickAndMorty';
-import { useCharacterDetail } from '../hooks/useCharacterDetail';
+import type { Character } from '../../api/rickAndMorty';
+import { useCharacterDetail } from '../../hooks/useCharacterDetail';
 
 function CharacterDetails({ character }: { character: Character }) {
   return (

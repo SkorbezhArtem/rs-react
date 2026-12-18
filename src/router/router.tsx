@@ -6,11 +6,11 @@ import {
   type RouterHistory,
 } from '@tanstack/react-router';
 
-import { RootLayout } from '../components/RootLayout';
-import { AboutPage } from '../pages/AboutPage';
-import { CharactersPage } from '../pages/CharactersPage';
-import { NotFoundPage } from '../pages/NotFoundPage';
-import { CharacterDetailPage } from '../pages/CharacterDetailPage';
+import { RootLayout } from '../components/RootLayout/RootLayout';
+import { AboutPage } from '../pages/AboutPage/AboutPage';
+import { CharacterDetailPage } from '../pages/CharacterDetailPage/CharacterDetailPage';
+import { CharactersPage } from '../pages/CharactersPage/CharactersPage';
+import { NotFoundPage } from '../pages/NotFoundPage/NotFoundPage';
 import { validateCharactersSearch } from './searchParams';
 
 const rootRoute = createRootRoute({
