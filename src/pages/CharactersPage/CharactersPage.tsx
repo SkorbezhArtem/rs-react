@@ -1,4 +1,5 @@
-import { Outlet, useNavigate, useSearch } from '@tanstack/react-router';
+import { Outlet, useLocation, useNavigate, useSearch } from '@tanstack/react-router';
+import { useEffect } from 'react';
 
 import type { Character } from '../../api/rickAndMorty';
 import { CharacterList } from '../../components/CharacterList/CharacterList';
@@ -53,6 +54,23 @@ function CatalogContent({
   );
 }
 
+function useResetOutOfRangePage(shouldReset: boolean) {
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    if (!shouldReset) {
+      return;
+    }
+
+    void navigate({
+      to: pathname,
+      search: (previous) => ({ ...previous, page: 1 }),
+      replace: true,
+    });
+  }, [navigate, pathname, shouldReset]);
+}
+
 export function CharactersPage() {
   const searchParams = useSearch({ from: '/characters' });
   const { page, search } = searchParams;
@@ -61,6 +79,9 @@ export function CharactersPage() {
     page,
     ...(search === undefined ? {} : { search }),
   });
+  const isOutOfRange = !isLoading && error === null && characters.length === 0 && page > 1;
+
+  useResetOutOfRangePage(isOutOfRange);
 
   function handlePageChange(nextPage: number) {
     void navigate({
@@ -89,7 +110,7 @@ export function CharactersPage() {
           <CatalogContent
             characters={characters}
             error={error}
-            isLoading={isLoading}
+            isLoading={isLoading || isOutOfRange}
             onPageChange={handlePageChange}
             searchParams={searchParams}
             totalPages={totalPages}

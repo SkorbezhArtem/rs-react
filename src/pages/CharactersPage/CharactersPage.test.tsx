@@ -152,3 +152,38 @@ describe('Catalog search', () => {
     expect(screen.getByLabelText('Search characters')).toHaveValue('');
   });
 });
+
+describe('Out-of-range page handling', () => {
+  it('redirects to page 1 while preserving search and character ID', async () => {
+    server.use(
+      http.get(endpoint, ({ request }) => {
+        const { searchParams } = new URL(request.url);
+        if (searchParams.get('page') === '1') {
+          return HttpResponse.json({
+            info: { count: 1, pages: 1, next: null, prev: null },
+            results: [makeCharacter(1, 'Rick Sanchez')],
+          });
+        }
+        return new HttpResponse(null, { status: 404 });
+      }),
+      http.get(`${endpoint}/1`, () => HttpResponse.json(makeCharacter(1, 'Rick Sanchez'))),
+    );
+
+    const { router } = renderCatalog('/characters/1?page=999&search=rick');
+
+    await screen.findByRole('link', { name: /rick sanchez/iu });
+
+    expect(router.state.location.pathname).toBe('/characters/1');
+    expect(router.state.location.search).toEqual({ page: 1, search: 'rick' });
+  });
+
+  it('shows empty state on page 1 when search truly has no results', async () => {
+    server.use(http.get(endpoint, () => new HttpResponse(null, { status: 404 })));
+
+    const { router } = renderCatalog('/characters?page=999&search=unknown');
+
+    await screen.findByText('No characters found.');
+
+    expect(router.state.location.search).toEqual({ page: 1, search: 'unknown' });
+  });
+});

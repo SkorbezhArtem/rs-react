@@ -113,3 +113,11 @@
 - **Decision & justification:** Used a lightweight SVG favicon in `public/favicon.svg` so it stays crisp at all DPIs and automatically resolves under `/rs-react/routing/favicon.svg` on GitHub Pages.
 - **Concepts explained:** How Vite rewrites `public/` asset URLs in `index.html` when building with `--base`.
 - **TODO:** Push `routing_SkorbezhArtem`, confirm the live GitHub Pages deployment at `https://skorbezhartem.github.io/rs-react/routing/`, and open the Pull Request into `routing`.
+
+## 2026-12-19 — Out-of-range page redirect handling
+
+- **Did:** Handled out-of-range catalog page numbers (e.g. `/characters?page=999`) in `CharactersPage` (`src/pages/CharactersPage/CharactersPage.tsx`) via `useResetOutOfRangePage`: when a list request completes without a network error, returns 0 items, and `page > 1`, the router replaces the URL with `page: 1` while preserving `search` and any open detail `characterId`. Added 2 regression tests in `src/pages/CharactersPage/CharactersPage.test.tsx`.
+- **Options considered:** Showing `No characters found.` on out-of-range pages vs redirecting back to `page=1` with `replace: true` while preserving search and selected character ID.
+- **Decision & justification:** Redirect to `page=1` with `replace: true` — "I reproduced the issue on `/characters?page=999`: the app showed `No characters found.` even though the catalog exists and only that page number is out of range. Returning to `page=1` while preserving `search` and the open character ID, replacing the invalid history entry so Back doesn't return to it, and keeping `No characters found.` when page 1 is genuinely empty gives much better UX."
+- **Concepts explained:** Distinguishing out-of-range pagination (`page > 1` + empty results) from genuinely empty search results (`page === 1` + empty results), and using `replace: true` so browser Back skips invalid URLs.
+- **TODO:** Commit and push the out-of-range page fix, and confirm CI passes on PR #2.
