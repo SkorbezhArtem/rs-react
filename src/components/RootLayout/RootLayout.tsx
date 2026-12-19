@@ -13,7 +13,12 @@ export function RootLayout() {
           </span>
 
           <nav className={styles.nav} aria-label="Main navigation">
-            <Link className={styles.navLink} to="/characters" search={{ page: 1 }}>
+            <Link
+              className={styles.navLink}
+              to="/characters"
+              search={{ page: 1 }}
+              activeOptions={{ includeSearch: false }}
+            >
               Characters
             </Link>
             <Link className={styles.navLink} to="/about">

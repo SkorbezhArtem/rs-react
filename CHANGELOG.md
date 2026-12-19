@@ -129,3 +129,11 @@
 - **Decision & justification:** Manual `Retry` button + lazy-loaded avatars — rapid page flipping can trigger Rick & Morty API rate limits (`429`); automatic retries would worsen throttling, whereas lazy-loading reduces burst traffic and a manual `Retry` button lets the user recover cleanly without reloading the tab.
 - **Concepts explained:** Why automatic retry loops backfire on HTTP `429` rate limits, using an incrementing `attempt` counter inside a memoized request object to trigger `useEffect` without violating React 19's `set-state-in-effect` rule, and native `loading="lazy"` on `<img>`.
 - **TODO:** Commit and push, confirm CI passes on PR #2, and submit PR #2.
+
+## 2026-12-19 — Keep Characters nav link active across pages and filters
+
+- **Did:** Added `activeOptions={{ includeSearch: false }}` to the `Characters` `<Link>` in `src/components/RootLayout/RootLayout.tsx` so the nav item stays highlighted (`data-status="active"` and `aria-current="page"`) on any catalog page, search query, or open detail route while still navigating to `/characters?page=1` on click. Added an `aria-current="page"` regression assertion on `page=2` in `e2e/catalog.spec.ts`.
+- **Options considered:** Default TanStack Router active matching (`includeSearch: true`, matching only `?page=1`) vs path-based active matching (`includeSearch: false`).
+- **Decision & justification:** `activeOptions={{ includeSearch: false }}` — the user is still inside the Characters section when paginating, searching, or viewing a character dossier, so active navigation styling should follow the route path rather than resetting on `page=2`.
+- **Concepts explained:** How TanStack Router `<Link>` `activeOptions.includeSearch` affects `data-status="active"` and `aria-current="page"` without changing the link's target `search` on click.
+- **TODO:** Commit and push, confirm CI passes on PR #2.

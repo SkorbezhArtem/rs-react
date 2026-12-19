@@ -75,6 +75,10 @@ test('redirects from the root and paginates the catalog', async ({ page }) => {
   await page.getByRole('button', { name: 'Next' }).click();
 
   await expect(page).toHaveURL(/\/characters\?page=2$/u);
+  await expect(page.getByRole('link', { name: 'Characters', exact: true })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
   await expect(page.getByRole('heading', { name: 'Morty Smith' })).toBeVisible();
   await expect(page.getByText('Page 2 of 2')).toBeVisible();
 
