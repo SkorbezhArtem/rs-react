@@ -1,0 +1,144 @@
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 18px;
+}
+
+.item {
+  min-width: 0;
+}
+
+.card {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 14px;
+  align-items: stretch;
+  height: 100%;
+  padding: 14px;
+  background: var(--bg-card);
+  border: 1.5px solid var(--border-ink);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-ink);
+  text-decoration: none;
+  transition:
+    transform 0.14s ease,
+    box-shadow 0.14s ease,
+    background-color 0.14s ease;
+}
+
+.card:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: var(--shadow-ink-hover);
+}
+
+.card[data-status='active'] {
+  background: #f2fbe9;
+  border-color: var(--portal-accent);
+  box-shadow: 4px 4px 0 rgba(44, 138, 71, 0.25);
+}
+
+.avatar {
+  width: 88px;
+  height: 88px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-ink);
+  background: var(--bg-card-tint);
+  align-self: start;
+}
+
+.body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.topRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.name {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 800;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+}
+
+.statusBadge {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border-ink);
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.statusAlive {
+  background: var(--alive-bg);
+  color: var(--alive-ink);
+}
+
+.statusDead {
+  background: var(--dead-bg);
+  color: var(--dead-ink);
+}
+
+.statusUnknown {
+  background: var(--unknown-bg);
+  color: var(--unknown-ink);
+}
+
+.meta {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.35;
+  color: var(--ink-muted);
+  overflow-wrap: break-word;
+}
+
+.inspect {
+  margin-top: auto;
+  align-self: flex-end;
+  padding: 3px 10px;
+  background: var(--bg-paper);
+  border: 1px solid var(--border-ink);
+  border-radius: var(--radius-sm);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink);
+  transition: background-color 0.14s ease;
+}
+
+.card:hover .inspect,
+.card[data-status='active'] .inspect {
+  background: var(--portal-bg);
+  color: var(--portal-ink);
+}
+
+@media (max-width: 420px) {
+  .list {
+    grid-template-columns: 1fr;
+  }
+
+  .card {
+    grid-template-columns: 74px minmax(0, 1fr);
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .avatar {
+    width: 74px;
+    height: 74px;
+  }
+}

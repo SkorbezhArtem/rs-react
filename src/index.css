@@ -1,0 +1,92 @@
+:root {
+  --bg-paper: #f7f3e8;
+  --bg-card: #fffdf7;
+  --bg-card-tint: #f2ecdc;
+  --grid-line: rgba(114, 108, 92, 0.1);
+  --ink: #1f2428;
+  --ink-muted: #555b62;
+  --border-ink: #2c3137;
+  --border-soft: #c9c1ae;
+  --shadow-ink: 3px 3px 0 rgba(31, 36, 40, 0.14);
+  --shadow-ink-hover: 4px 4px 0 rgba(31, 36, 40, 0.22);
+  --portal-bg: #c6ebb0;
+  --portal-bg-hover: #b2e296;
+  --portal-ink: #174c25;
+  --portal-accent: #2c8a47;
+  --alive-bg: #d9f3c9;
+  --alive-ink: #1a5429;
+  --dead-bg: #f8d5d3;
+  --dead-ink: #8f1d1d;
+  --unknown-bg: #e8e4d8;
+  --unknown-ink: #474d54;
+  --tape-bg: rgba(230, 217, 181, 0.78);
+  --tape-border: rgba(140, 128, 96, 0.38);
+  --focus-ring: #1d6b38;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
+
+body {
+  background-color: var(--bg-paper);
+  background-image:
+    radial-gradient(ellipse at 0% 0%, rgba(186, 162, 118, 0.24) 0%, transparent 42%),
+    radial-gradient(ellipse at 100% 0%, rgba(178, 154, 110, 0.2) 0%, transparent 40%),
+    radial-gradient(ellipse at 100% 100%, rgba(182, 156, 112, 0.25) 0%, transparent 44%),
+    radial-gradient(ellipse at 0% 100%, rgba(176, 152, 108, 0.22) 0%, transparent 42%),
+    radial-gradient(circle at 50% 50%, transparent 66%, rgba(158, 136, 96, 0.16) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E"),
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    200px 200px,
+    24px 24px,
+    24px 24px;
+  background-attachment: fixed, fixed, fixed, fixed, fixed, scroll, scroll, scroll;
+  color: var(--ink);
+  font-family:
+    'Segoe UI',
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
