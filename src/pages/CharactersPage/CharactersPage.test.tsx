@@ -187,3 +187,31 @@ describe('Out-of-range page handling', () => {
     expect(router.state.location.search).toEqual({ page: 1, search: 'unknown' });
   });
 });
+
+describe('Catalog error recovery', () => {
+  it('retries loading the catalog after a transient API failure', async () => {
+    const user = userEvent.setup();
+    let calls = 0;
+
+    server.use(
+      http.get(endpoint, () => {
+        calls += 1;
+        if (calls === 1) {
+          return new HttpResponse(null, { status: 500 });
+        }
+        return HttpResponse.json({
+          info: { count: 1, pages: 1, next: null, prev: null },
+          results: [makeCharacter(1, 'Rick Sanchez')],
+        });
+      }),
+    );
+
+    renderCatalog();
+
+    await screen.findByRole('alert');
+    await user.click(screen.getByRole('button', { name: 'Retry' }));
+    await screen.findByRole('heading', { name: 'Rick Sanchez' });
+
+    expect(calls).toBe(2);
+  });
+});

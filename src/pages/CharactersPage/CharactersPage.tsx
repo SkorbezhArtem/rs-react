@@ -14,6 +14,7 @@ interface CatalogContentProps {
   error: string | null;
   isLoading: boolean;
   onPageChange: (page: number) => void;
+  onRetry: () => void;
   searchParams: CharactersSearch;
   totalPages: number;
 }
@@ -23,6 +24,7 @@ function CatalogContent({
   error,
   isLoading,
   onPageChange,
+  onRetry,
   searchParams,
   totalPages,
 }: CatalogContentProps) {
@@ -32,9 +34,12 @@ function CatalogContent({
 
   if (error !== null) {
     return (
-      <p className={styles.errorBox} role="alert">
-        {error}
-      </p>
+      <div className={styles.errorBox} role="alert">
+        <p className={styles.errorText}>{error}</p>
+        <button className={styles.retryButton} type="button" onClick={onRetry}>
+          Retry
+        </button>
+      </div>
     );
   }
 
@@ -75,7 +80,7 @@ export function CharactersPage() {
   const searchParams = useSearch({ from: '/characters' });
   const { page, search } = searchParams;
   const navigate = useNavigate({ from: '/characters' });
-  const { characters, totalPages, isLoading, error } = useCharacters({
+  const { characters, totalPages, isLoading, error, retry } = useCharacters({
     page,
     ...(search === undefined ? {} : { search }),
   });
@@ -83,19 +88,14 @@ export function CharactersPage() {
 
   useResetOutOfRangePage(isOutOfRange);
 
-  function handlePageChange(nextPage: number) {
-    void navigate({
-      search: (previous) => ({ ...previous, page: nextPage }),
-    });
-  }
+  const handlePageChange = (nextPage: number) => {
+    void navigate({ search: (previous) => ({ ...previous, page: nextPage }) });
+  };
 
-  function handleSearch(query: string) {
+  const handleSearch = (query: string) => {
     const trimmed = query.trim();
-
-    void navigate({
-      search: trimmed ? { page: 1, search: trimmed } : { page: 1 },
-    });
-  }
+    void navigate({ search: trimmed ? { page: 1, search: trimmed } : { page: 1 } });
+  };
 
   return (
     <section className={styles.page}>
@@ -112,6 +112,7 @@ export function CharactersPage() {
             error={error}
             isLoading={isLoading || isOutOfRange}
             onPageChange={handlePageChange}
+            onRetry={retry}
             searchParams={searchParams}
             totalPages={totalPages}
           />

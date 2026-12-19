@@ -40,6 +40,7 @@ export function CharacterList({ characters, search }: CharacterListProps) {
               alt={character.name}
               width={80}
               height={80}
+              loading="lazy"
             />
             <div className={styles.body}>
               <div className={styles.topRow}>

@@ -121,3 +121,11 @@
 - **Decision & justification:** Redirect to `page=1` with `replace: true` — "I reproduced the issue on `/characters?page=999`: the app showed `No characters found.` even though the catalog exists and only that page number is out of range. Returning to `page=1` while preserving `search` and the open character ID, replacing the invalid history entry so Back doesn't return to it, and keeping `No characters found.` when page 1 is genuinely empty gives much better UX."
 - **Concepts explained:** Distinguishing out-of-range pagination (`page > 1` + empty results) from genuinely empty search results (`page === 1` + empty results), and using `replace: true` so browser Back skips invalid URLs.
 - **TODO:** Commit and push the out-of-range page fix, and confirm CI passes on PR #2.
+
+## 2026-12-19 — Manual Retry button and lazy-loaded avatars
+
+- **Did:** Added `loading="lazy"` to character card avatars (`src/components/CharacterList/CharacterList.tsx`) to reduce burst requests to the public Rick & Morty API during rapid pagination, added a manual `retry()` trigger to `useCharacters` (`src/hooks/useCharacters.ts`), rendered a styled `Retry` button inside the catalog error alert (`src/pages/CharactersPage/CharactersPage.tsx` and `CharactersPage.module.css`), and added a unit test verifying recovery after a transient 500 error (`src/pages/CharactersPage/CharactersPage.test.tsx`).
+- **Options considered:** Automatic retry loop vs manual `Retry` button + `loading="lazy"` on avatar images.
+- **Decision & justification:** Manual `Retry` button + lazy-loaded avatars — rapid page flipping can trigger Rick & Morty API rate limits (`429`); automatic retries would worsen throttling, whereas lazy-loading reduces burst traffic and a manual `Retry` button lets the user recover cleanly without reloading the tab.
+- **Concepts explained:** Why automatic retry loops backfire on HTTP `429` rate limits, using an incrementing `attempt` counter inside a memoized request object to trigger `useEffect` without violating React 19's `set-state-in-effect` rule, and native `loading="lazy"` on `<img>`.
+- **TODO:** Commit and push, confirm CI passes on PR #2, and submit PR #2.

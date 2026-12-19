@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { fetchCharacters, type Character } from '../api/rickAndMorty';
 
 interface CharactersRequest {
+  attempt: number;
   page: number;
   search: string | undefined;
 }
@@ -15,8 +16,10 @@ interface CharactersState {
 }
 
 export function useCharacters({ page, search }: { page: number; search?: string }) {
-  const request = useMemo(() => ({ page, search }), [page, search]);
+  const [attempt, setAttempt] = useState(0);
+  const request = useMemo(() => ({ attempt, page, search }), [attempt, page, search]);
   const [state, setState] = useState<CharactersState | null>(null);
+  const retry = () => setAttempt((count) => count + 1);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -50,9 +53,9 @@ export function useCharacters({ page, search }: { page: number; search?: string 
   }, [request]);
 
   if (state?.request !== request) {
-    return { characters: [], totalPages: 0, isLoading: true, error: null };
+    return { characters: [], totalPages: 0, isLoading: true, error: null, retry };
   }
 
   const { characters, totalPages, error } = state;
-  return { characters, totalPages, isLoading: false, error };
+  return { characters, totalPages, isLoading: false, error, retry };
 }

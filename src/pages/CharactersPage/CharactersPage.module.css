@@ -75,8 +75,37 @@
 }
 
 .errorBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
   background: var(--dead-bg);
   color: var(--dead-ink);
+}
+
+.errorText {
+  margin: 0;
+}
+
+.retryButton {
+  padding: 7px 16px;
+  background: var(--bg-card);
+  border: 1.5px solid var(--border-ink);
+  border-radius: var(--radius-sm);
+  box-shadow: 2px 2px 0 rgba(31, 36, 40, 0.16);
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    transform 0.12s ease,
+    background-color 0.12s ease;
+}
+
+.retryButton:hover {
+  background: var(--portal-bg);
+  color: var(--portal-ink);
+  transform: translate(-1px, -1px);
 }
 
 .emptyBox {
