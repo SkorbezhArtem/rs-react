@@ -90,3 +90,18 @@
 - **Concepts explained:** None yet (decision phase).
 - **Skills used:** /options, /log-decision
 - **TODO:** Replace `e2e/example.spec.ts` with the planned specs once the app features are built.
+
+## 2026-12-24 — App layout, route structure, and cart quantity edge-case rules
+
+- **Did:** Finalized the route layout, cart drawer placement, local-vs-global UI state boundary, and minimum cart quantity behavior before starting store implementation.
+- **Options considered:**
+  - Separate `/cart` route vs `CartDrawer` mounted in `RootLayout` across all routes.
+  - Drawer open/closed state in Zustand vs local React UI state.
+  - Decrementing quantity from `1` to `0` auto-removing the item vs clamping minimum quantity at `1` with an explicit remove action.
+- **Decision & justification:**
+  - Use code-based TanStack Router with `/`, `/products/$productId`, and a 404 route; skip a separate `/cart` route and render `CartDrawer` inside `RootLayout` so cart functionality is available everywhere without duplication.
+  - Keep ephemeral UI state (such as `CartDrawer` open/closed) in local React state rather than Zustand.
+  - Keep minimum item quantity at `1` with the decrement button disabled at `1` and a separate remove button to prevent accidental deletion; ignore invalid quantities (`<= 0`, non-integer, `NaN`, `Infinity`) and non-existent item updates without mutating state.
+- **Concepts explained:** Zustand `persist` handling of syntactically invalid JSON (`onRehydrateStorage`) vs structurally invalid persisted state (`merge` with type guards), `Number.isInteger` validation, and reference preservation on no-op/partial updates.
+- **Skills used:** /log-decision
+- **TODO:** Implement `src/types/product.ts`, `src/types/cart.ts`, and `src/stores/cartStore.ts`, then run `/state-review`.
