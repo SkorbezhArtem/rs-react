@@ -1,5 +1,8 @@
 import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
 import type { CartItem, CartProductInput } from '../types/cart';
+
+export const CART_STORAGE_KEY = 'mini-shop-cart';
 
 type CartState = {
   items: CartItem[];
@@ -55,54 +58,131 @@ const updateCartItemQuantity = (items: CartItem[], id: number, quantity: number)
   return items.map((item) => (item.id === id ? { ...item, quantity } : item));
 };
 
-export const useCartStore = create<CartStore>()((set, get) => ({
-  ...initialCartState,
+const isCartItem = (value: unknown): value is CartItem => {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
 
-  addItem: (product) =>
-    set((state) => ({
-      items: addCartItem(state.items, product),
-    })),
+  return (
+    'id' in value &&
+    typeof value.id === 'number' &&
+    Number.isFinite(value.id) &&
+    'title' in value &&
+    typeof value.title === 'string' &&
+    'price' in value &&
+    typeof value.price === 'number' &&
+    Number.isFinite(value.price) &&
+    value.price >= 0 &&
+    'image' in value &&
+    typeof value.image === 'string' &&
+    'quantity' in value &&
+    typeof value.quantity === 'number' &&
+    Number.isInteger(value.quantity) &&
+    value.quantity >= 1
+  );
+};
 
-  removeItem: (id) =>
-    set((state) => {
-      const exists = state.items.some((item) => item.id === id);
-      if (!exists) return state;
+const getPersistedCartItems = (value: unknown): CartItem[] => {
+  if (
+    typeof value !== 'object' ||
+    value === null ||
+    !('items' in value) ||
+    !Array.isArray(value.items)
+  ) {
+    return [];
+  }
 
-      return {
-        items: state.items.filter((item) => item.id !== id),
-      };
+  const items: CartItem[] = [];
+  const seenIds = new Set<number>();
+
+  for (const item of value.items) {
+    if (!isCartItem(item) || seenIds.has(item.id)) {
+      continue;
+    }
+
+    seenIds.add(item.id);
+
+    items.push({
+      id: item.id,
+      title: item.title,
+      price: item.price,
+      image: item.image,
+      quantity: item.quantity,
+    });
+  }
+
+  return items;
+};
+
+export const useCartStore = create<CartStore>()(
+  persist(
+    (set, get) => ({
+      ...initialCartState,
+
+      addItem: (product) =>
+        set((state) => ({
+          items: addCartItem(state.items, product),
+        })),
+
+      removeItem: (id) =>
+        set((state) => {
+          const exists = state.items.some((item) => item.id === id);
+          if (!exists) return state;
+
+          return {
+            items: state.items.filter((item) => item.id !== id),
+          };
+        }),
+
+      updateQuantity: (id, quantity) =>
+        set((state) => {
+          const items = updateCartItemQuantity(state.items, id, quantity);
+
+          return items === state.items ? state : { items };
+        }),
+
+      incrementQuantity: (id) => {
+        const existingItem = get().items.find((item) => item.id === id);
+
+        if (!existingItem) return;
+
+        get().updateQuantity(id, existingItem.quantity + 1);
+      },
+
+      decrementQuantity: (id) => {
+        const existingItem = get().items.find((item) => item.id === id);
+
+        if (!existingItem) return;
+
+        get().updateQuantity(id, existingItem.quantity - 1);
+      },
+
+      clearCart: () =>
+        set((state) => {
+          if (state.items.length === 0) return state;
+
+          return { items: [] };
+        }),
     }),
+    {
+      name: CART_STORAGE_KEY,
+      partialize: (state) => ({ items: state.items }),
+      merge: (persistedState, currentState) => ({
+        ...currentState,
+        items: getPersistedCartItems(persistedState),
+      }),
+      onRehydrateStorage: () => (_state, error) => {
+        if (!(error instanceof SyntaxError)) return;
 
-  updateQuantity: (id, quantity) =>
-    set((state) => {
-      const items = updateCartItemQuantity(state.items, id, quantity);
-
-      return items === state.items ? state : { items };
-    }),
-
-  incrementQuantity: (id) => {
-    const existingItem = get().items.find((item) => item.id === id);
-
-    if (!existingItem) return;
-
-    get().updateQuantity(id, existingItem.quantity + 1);
-  },
-
-  decrementQuantity: (id) => {
-    const existingItem = get().items.find((item) => item.id === id);
-
-    if (!existingItem) return;
-
-    get().updateQuantity(id, existingItem.quantity - 1);
-  },
-
-  clearCart: () =>
-    set((state) => {
-      if (state.items.length === 0) return state;
-
-      return { items: [] };
-    }),
-}));
+        try {
+          localStorage.removeItem(CART_STORAGE_KEY);
+        } catch {
+          // Storage may be unavailable.
+        }
+      },
+    },
+  ),
+);
 
 export const selectCartItems = (state: CartStore): CartItem[] => state.items;
 
