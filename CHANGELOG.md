@@ -105,3 +105,20 @@
 - **Concepts explained:** Zustand `persist` handling of syntactically invalid JSON (`onRehydrateStorage`) vs structurally invalid persisted state (`merge` with type guards), `Number.isInteger` validation, and reference preservation on no-op/partial updates.
 - **Skills used:** /log-decision
 - **TODO:** Implement `src/types/product.ts`, `src/types/cart.ts`, and `src/stores/cartStore.ts`, then run `/state-review`.
+
+## 2026-12-25 — Product/cart types, cartStore with persistence, and unit tests
+
+- **Did:** Created `src/types/product.ts`, `src/types/cart.ts`, and `src/stores/cartStore.ts` (Zustand store with immutable actions, derived selectors, and `persist` middleware with `partialize`, `merge`, and `onRehydrateStorage`), plus unit test suites `src/stores/cartStore.test.ts` and `src/stores/cartStore.persistence.test.ts` (31 tests, 100% statements/lines coverage on `cartStore.ts`).
+- **Options considered:**
+  - Rounding total price inside `selectCartTotalPrice` vs keeping raw numeric sum and formatting at display time.
+  - Exporting `initialCartState` vs resetting via Zustand's `getInitialState()` in tests.
+  - Keeping persisted duplicate IDs / extra properties vs deduplicating with a `Set` and explicitly projecting `CartItem` fields during `merge`.
+  - Keeping all store tests in one file vs splitting actions/edge cases and persistence tests across two files.
+- **Decision & justification:**
+  - Keep `selectCartTotalPrice` unrounded and format prices via `Intl.NumberFormat` in the UI (using `toBeCloseTo` in tests).
+  - Use `useCartStore.getInitialState()` to reset store state between tests and export `CART_STORAGE_KEY` for storage isolation.
+  - Deduplicate persisted items by `id` using a `Set` (keeping the first valid entry) and construct clean `CartItem` objects to strip unexpected properties; keep `SyntaxError`-scoped cleanup in `onRehydrateStorage` and verify it in unit tests.
+  - Split tests into `cartStore.test.ts` and `cartStore.persistence.test.ts` with compact `describe` blocks to stay readable and Oxlint-clean.
+- **Concepts explained:** `import type` (`verbatimModuleSyntax`), `Pick` utility type, curried `create<T>()(persist(...))` in Zustand v5, shallow merge in `set`, `Object.is` selective subscriptions, `unknown` narrowing with type guards in `merge`, and `onRehydrateStorage` for `SyntaxError` handling.
+- **Skills used:** /review, /state-review, /test-ideas, /log-decision
+- **TODO:** Move to Stage 3 — FakeStore API client, `productsStore`, MSW test server setup, and unit tests.
