@@ -122,3 +122,30 @@
 - **Concepts explained:** `import type` (`verbatimModuleSyntax`), `Pick` utility type, curried `create<T>()(persist(...))` in Zustand v5, shallow merge in `set`, `Object.is` selective subscriptions, `unknown` narrowing with type guards in `merge`, and `onRehydrateStorage` for `SyntaxError` handling.
 - **Skills used:** /review, /state-review, /test-ideas, /log-decision
 - **TODO:** Move to Stage 3 — FakeStore API client, `productsStore`, MSW test server setup, and unit tests.
+
+## 2026-12-25 — Products loading model and single-product fetching strategy
+
+- **Did:** Decided how `productsStore` models loading/error states and fetches single product details before implementing the API client and store.
+- **Options considered:**
+  - Loading state model: explicit union status (`'idle' | 'loading' | 'success' | 'error'`) vs boolean `isLoading` flag (+ optional `hasLoaded`).
+  - Single-product fetching (`/products/$productId`): check already-loaded catalog items first and fall back to `GET /products/:id` vs always requesting `GET /products/:id`; shared vs separate loading/error state for catalog and product details.
+- **Decision & justification:**
+  - Use an explicit union status (`'idle' | 'loading' | 'success' | 'error'`) — describes loading phases more clearly and avoids extra boolean flags.
+  - Separate loading and error states for the catalog and the product details page so requesting a single product does not overwrite catalog state.
+  - On product details, look up the product in already-loaded `productsStore` items first and only call `GET /products/:id` on a cache miss — avoids redundant requests while keeping direct URL navigation working. Handle missing products, network/HTTP errors, empty response bodies, and invalid response shapes in the API layer.
+- **Concepts explained:** FakeStore API edge case (returning `200 OK` with an empty body or `null` for non-existent product IDs).
+- **Skills used:** /log-decision
+- **TODO:** Implement `src/api/productsApi.ts`, then `src/stores/productsStore.ts`, MSW setup, and unit tests.
+
+## 2026-12-26 — FakeStore API client, productsStore, MSW setup, and unit tests
+
+- **Did:** Implemented `src/api/productsApi.ts` (`fetchProducts`, `fetchProductById` with runtime type guards and invalid-ID/empty-body handling) and `src/stores/productsStore.ts` (independent Zustand store with separate catalog/detail states, cache-first lookup, and request-ID race-condition guard), configured MSW in `src/test/` + `vitest.setup.ts`, and added unit test suites `productsApi.test.ts`, `productsStore.test.ts`, and `productsStore.race.test.ts` (55 new tests; 100% statements/lines coverage).
+- **Options considered:**
+  - Returning `null` early in `fetchProductById` for invalid IDs vs sending the request and handling it later.
+  - Testing race conditions with timer delays vs a deterministic Promise gate (`createRequestGate`).
+- **Decision & justification:**
+  - Return `null` early in `fetchProductById` for non-positive or non-integer IDs to avoid pointless HTTP requests.
+  - Use a deterministic Promise gate in `productsStore.race.test.ts` to test outdated request handling (success, error, and cached product) reliably without timer flakiness.
+- **Concepts explained:** `fetch` HTTP status checks (`response.ok`), FakeStore empty-body `200 OK` handling via `response.text()`, runtime `unknown` validation with type guards, Zustand async actions without thunks, cache-first lookup, and request-ID race-condition protection.
+- **Skills used:** /review, /state-review, /test-ideas, /log-decision
+- **TODO:** Move to Stage 4 — `ThemeContext` / `ThemeProvider` (`data-theme` on `<html>` via `useEffect`, `localStorage` persistence), base CSS theme variables, and unit tests.
