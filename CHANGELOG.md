@@ -149,3 +149,17 @@
 - **Concepts explained:** `fetch` HTTP status checks (`response.ok`), FakeStore empty-body `200 OK` handling via `response.text()`, runtime `unknown` validation with type guards, Zustand async actions without thunks, cache-first lookup, and request-ID race-condition protection.
 - **Skills used:** /review, /state-review, /test-ideas, /log-decision
 - **TODO:** Move to Stage 4 — `ThemeContext` / `ThemeProvider` (`data-theme` on `<html>` via `useEffect`, `localStorage` persistence), base CSS theme variables, and unit tests.
+
+## 2026-12-26 — ThemeContext, ThemeProvider, and unit tests
+
+- **Did:** Decided on the default theme fallback and implemented `src/context/ThemeContext.tsx` (`ThemeProvider`, `useTheme`, `THEME_STORAGE_KEY`, `data-theme` DOM sync in `useEffect`, safe `localStorage` persistence) along with 5 focused unit tests in `src/context/ThemeContext.test.tsx` (96.15% statements, 100% branches/functions on `ThemeContext.tsx`; 92 tests total).
+- **Options considered:**
+  - Default theme fallback: always `'light'` vs OS `window.matchMedia('(prefers-color-scheme: dark)')` when no saved theme exists.
+  - Test scope: focused behavioral tests covering key contract scenarios vs chasing 100% coverage on defensive storage `catch` paths.
+- **Decision & justification:**
+  - Default to `'light'` whenever `localStorage` has no saved theme, an invalid value, or is unavailable (restoring `'light'` or `'dark'` when valid) — `matchMedia` is not required by the task and adds unnecessary complexity to implementation and testing.
+  - Use `createContext<ThemeContextValue | null>(null)` with a throwing `useTheme` hook (`useContext`), lazy `useState` initialization, memoized `toggleTheme` (`useCallback`) and context value (`useMemo`), `data-theme` sync on `<html>` inside `useEffect`, and `try/catch` around `localStorage`.
+  - Keep `ThemeContext.test.tsx` focused on 5 meaningful user/contract scenarios rather than adding artificial tests solely to chase 100% coverage.
+- **Concepts explained:** React Context (`createContext` + `useContext`), strict `null` context typing with a throwing consumer hook, `useMemo` and `useCallback` for Context value stability, lazy `useState` initializer, and scoping direct DOM updates to `useEffect`.
+- **Skills used:** /state-review, /test-ideas, /review, /log-decision
+- **TODO:** Move to Stage 5 — base light/dark CSS variables, `RootLayout`, `Header` (`ThemeToggle`, `CartButton`), and code-based TanStack Router (`/`, `/products/$productId`, 404, `basepath`).
