@@ -175,3 +175,12 @@
 - **Concepts explained:** None yet (decision phase).
 - **Skills used:** /options, /log-decision
 - **TODO:** Create `src/styles/theme.css` and `src/styles/global.css`, import them in `src/main.tsx`, then build `ThemeToggle`, `CartButton`, `Header`, `RootLayout`, and TanStack Router.
+
+## 2026-12-26 — Theme tokens, RootLayout/Header, TanStack Router, and integration tests
+
+- **Did:** Created `src/styles/theme.css` (Cherry & Mint light/dark tokens) and `src/styles/global.css` (reset, grid-paper background, `:focus-visible`, reduced motion), built `ThemeToggle`, `CartButton`, `Header`, `Footer`, and `RootLayout`, configured code-based TanStack Router (`src/router/router.tsx` with `/`, `/products/$productId`, 404, `basepath`, and `createAppRouter`), composed `ThemeProvider` + `RouterProvider` in `src/App.tsx`, and added 8 component/integration tests (`ThemeToggle.test.tsx`, `CartButton.test.tsx`, `App.test.tsx`; 100 tests total).
+- **Options considered:** Updating `App.test.tsx` later vs keeping the smoke test green immediately alongside the router commit.
+- **Decision & justification:** Keep `App.test.tsx` green on the router commit and expand with focused component/integration tests (`ThemeToggle`, `CartButton`, routing, 404 recovery, and state persistence across navigation) using `createMemoryHistory` and role-based queries.
+- **Concepts explained:** Semantic CSS custom properties (`color-scheme`, high-contrast text tokens for light/dark themes), selective Zustand subscriptions in `CartButton` (`selectCartTotalCount`), accessible button labels and landmarks (`aria-expanded`, `aria-haspopup`, `banner`, `contentinfo`), and code-based TanStack Router with `createAppRouter(history)` for deterministic RTL testing.
+- **Skills used:** /review, /a11y-review, /test-ideas, /log-decision
+- **TODO:** Move to Stage 6 — Catalog page (`ProductGrid`, `ProductCard`), Product details page (`ProductDetails`), shared `Loading`/`Error`/`Empty` states, and component tests.
