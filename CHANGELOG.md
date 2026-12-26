@@ -163,3 +163,15 @@
 - **Concepts explained:** React Context (`createContext` + `useContext`), strict `null` context typing with a throwing consumer hook, `useMemo` and `useCallback` for Context value stability, lazy `useState` initializer, and scoping direct DOM updates to `useEffect`.
 - **Skills used:** /state-review, /test-ideas, /review, /log-decision
 - **TODO:** Move to Stage 5 — base light/dark CSS variables, `RootLayout`, `Header` (`ThemeToggle`, `CartButton`), and code-based TanStack Router (`/`, `/products/$productId`, 404, `basepath`).
+
+## 2026-12-26 — Styling architecture and visual direction (CSS Modules + Neo-brutalism)
+
+- **Did:** Decided on component styling organization, global theme stylesheet structure, and the Neo-brutalism / Retro Catalog visual system before building the UI.
+- **Options considered:** CSS Modules (`*.module.css`) vs plain global CSS (`*.css` with BEM/prefixes) alongside global CSS theme variables.
+- **Decision & justification:**
+  - Use CSS Modules for component styles with co-located component folders (`Component.tsx`, `Component.module.css`, `Component.test.tsx`) — provides automatic class scoping without name collisions, short readable class names without verbose BEM, built-in Vite support with no extra dependencies, and clean co-location.
+  - Keep global light/dark theme tokens in `src/styles/theme.css` and base reset/document/grid-background styles in `src/styles/global.css`, without duplicating theme colors inside components.
+  - Adopt a Neo-brutalism / Retro Catalog visual style with a Cherry & Mint light/dark palette, CSS grid-paper background, 1.5px borders, hard offset shadows, white product image backgrounds in both themes (for FakeStore API product photos), and a receipt-style `CartDrawer` with icon-based delete (`aria-label`), mint total highlight, and scrollable item list — maintaining visual consistency with previous portfolio tasks without adding unnecessary UI features.
+- **Concepts explained:** None yet (decision phase).
+- **Skills used:** /options, /log-decision
+- **TODO:** Create `src/styles/theme.css` and `src/styles/global.css`, import them in `src/main.tsx`, then build `ThemeToggle`, `CartButton`, `Header`, `RootLayout`, and TanStack Router.
