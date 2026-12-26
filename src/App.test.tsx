@@ -1,11 +1,24 @@
+import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import { createMemoryHistory } from '@tanstack/react-router';
 import { App } from './App';
+import { createAppRouter } from './router/router';
 
-// Smoke test — proves the Vitest + RTL + jsdom + jest-dom setup works.
-// Replace / expand with real behavior tests as you build the app (see docs/TASK.md, Feature 8).
 describe('App', () => {
-  it('renders the starting heading', () => {
-    render(<App />);
-    expect(screen.getByRole('heading', { name: /mini-shop/iu })).toBeInTheDocument();
+  it('should render the catalog and root layout', async () => {
+    const router = createAppRouter(
+      createMemoryHistory({
+        initialEntries: ['/'],
+      }),
+    );
+
+    render(<App router={router} />);
+
+    expect(await screen.findByRole('heading', { name: 'Product Catalog' })).toBeInTheDocument();
+
+    expect(screen.getByRole('banner')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Mini-shop' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Catalog' })).toBeInTheDocument();
+    expect(screen.getByRole('contentinfo')).toBeInTheDocument();
   });
 });
