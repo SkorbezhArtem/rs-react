@@ -28,6 +28,12 @@
 
 @media (max-width: 480px) {
   .grid {
+    gap: 12px;
+  }
+}
+
+@media (width < 400px) {
+  .grid {
     grid-template-columns: 1fr;
   }
 }

@@ -81,16 +81,20 @@
 
 @media (max-width: 640px) {
   .container {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: 1fr auto;
     gap: 12px;
     padding: 12px 16px;
   }
 
   .brand {
+    grid-column: 1 / -1;
+    justify-self: start;
     font-size: 20px;
   }
 
   .actions {
     gap: 8px;
+    margin-left: 0;
   }
 }
