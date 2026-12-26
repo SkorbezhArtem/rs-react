@@ -10,6 +10,7 @@ type ProductsState = {
   status: RequestStatus;
   error: string | null;
 
+  requestedProductId: number | null;
   selectedProduct: Product | null;
   productStatus: RequestStatus;
   productError: string | null;
@@ -30,6 +31,7 @@ const initialProductsState: ProductsState = {
   status: 'idle',
   error: null,
 
+  requestedProductId: null,
   selectedProduct: null,
   productStatus: 'idle',
   productError: null,
@@ -70,6 +72,7 @@ export const useProductsStore = create<ProductsStore>()((set, get) => ({
 
     if (cachedProduct) {
       set({
+        requestedProductId: id,
         selectedProduct: cachedProduct,
         productStatus: 'success',
         productError: null,
@@ -79,6 +82,7 @@ export const useProductsStore = create<ProductsStore>()((set, get) => ({
     }
 
     set({
+      requestedProductId: id,
       selectedProduct: null,
       productStatus: 'loading',
       productError: null,
@@ -109,6 +113,9 @@ export const selectProducts = (state: ProductsStore): Product[] => state.items;
 export const selectProductsStatus = (state: ProductsStore): RequestStatus => state.status;
 
 export const selectProductsError = (state: ProductsStore): string | null => state.error;
+
+export const selectRequestedProductId = (state: ProductsStore): number | null =>
+  state.requestedProductId;
 
 export const selectSelectedProduct = (state: ProductsStore): Product | null =>
   state.selectedProduct;

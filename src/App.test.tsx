@@ -5,15 +5,15 @@ import { createMemoryHistory } from '@tanstack/react-router';
 import { App } from './App';
 import { createAppRouter } from './router/router';
 import { CART_STORAGE_KEY, useCartStore } from './stores/cartStore';
+import { useProductsStore } from './stores/productsStore';
 import { THEME_STORAGE_KEY } from './context/ThemeContext';
-import type { CartProductInput } from './types/cart';
+import { mockProducts } from './test/fixtures/products';
 
-const product: CartProductInput = {
-  id: 1,
-  title: 'Backpack',
-  price: 19.99,
-  image: 'backpack.png',
-};
+const product = mockProducts[0];
+
+if (!product) {
+  throw new Error('Test product is missing');
+}
 
 const renderAt = (path: string) => {
   const router = createAppRouter(
@@ -25,10 +25,19 @@ const renderAt = (path: string) => {
   return render(<App router={router} />);
 };
 
+const expectCatalogRendered = async () => {
+  expect(await screen.findByRole('heading', { name: 'Product Catalog' })).toBeInTheDocument();
+
+  expect(await screen.findByRole('heading', { name: product.title, level: 2 })).toBeInTheDocument();
+};
+
 beforeEach(() => {
   useCartStore.setState(useCartStore.getInitialState(), true);
+  useProductsStore.setState(useProductsStore.getInitialState(), true);
+
   localStorage.removeItem(CART_STORAGE_KEY);
   localStorage.removeItem(THEME_STORAGE_KEY);
+
   delete document.documentElement.dataset.theme;
 });
 
@@ -36,7 +45,7 @@ describe('App: routing', () => {
   it('should render the catalog and root layout', async () => {
     renderAt('/');
 
-    expect(await screen.findByRole('heading', { name: 'Product Catalog' })).toBeInTheDocument();
+    await expectCatalogRendered();
 
     expect(screen.getByRole('banner')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Mini-shop' })).toBeInTheDocument();
@@ -45,11 +54,13 @@ describe('App: routing', () => {
   });
 
   it('should render the product details page', async () => {
-    renderAt('/products/1');
+    renderAt(`/products/${product.id}`);
 
-    expect(await screen.findByRole('heading', { name: 'Product Details' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: product.title, level: 1 }),
+    ).toBeInTheDocument();
 
-    expect(screen.getByText('Product ID: 1')).toBeInTheDocument();
+    expect(screen.getByText(product.description)).toBeInTheDocument();
     expect(screen.getByRole('banner')).toBeInTheDocument();
   });
 
@@ -62,7 +73,7 @@ describe('App: routing', () => {
 
     await user.click(screen.getByRole('link', { name: 'Back to catalog' }));
 
-    expect(await screen.findByRole('heading', { name: 'Product Catalog' })).toBeInTheDocument();
+    await expectCatalogRendered();
   });
 });
 
@@ -72,9 +83,9 @@ describe('App: state across navigation', () => {
 
     useCartStore.getState().addItem(product);
 
-    renderAt('/products/1');
+    renderAt(`/products/${product.id}`);
 
-    await screen.findByRole('heading', { name: 'Product Details' });
+    await screen.findByRole('heading', { name: product.title, level: 1 });
 
     await user.click(screen.getByRole('button', { name: 'Switch to dark theme' }));
 
@@ -83,10 +94,11 @@ describe('App: state across navigation', () => {
 
     await user.click(screen.getByRole('link', { name: 'Catalog' }));
 
-    expect(await screen.findByRole('heading', { name: 'Product Catalog' })).toBeInTheDocument();
+    await expectCatalogRendered();
 
     expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
     expect(screen.getByRole('button', { name: 'Cart, 1 item' })).toBeInTheDocument();
+
     expect(screen.getByRole('button', { name: 'Switch to light theme' })).toBeInTheDocument();
   });
 });
