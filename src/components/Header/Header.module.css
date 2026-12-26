@@ -1,0 +1,96 @@
+.header {
+  background-color: var(--color-surface);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.container {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+
+  max-width: var(--container-max-width);
+  min-height: var(--header-height);
+  margin: 0 auto;
+  padding: 12px 24px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+
+  color: var(--color-text);
+  font-size: 24px;
+  font-weight: 850;
+  letter-spacing: -0.5px;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.brandIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 36px;
+  height: 36px;
+
+  color: var(--color-highlight-text);
+  background-color: var(--color-highlight);
+
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+}
+
+.brandIcon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.navigation {
+  display: flex;
+  align-items: center;
+}
+
+.navLink {
+  padding: 7px 12px;
+
+  color: var(--color-highlight-text);
+  background-color: var(--color-highlight);
+
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
+
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.navLink:hover {
+  box-shadow: var(--shadow-sm);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}
+
+@media (max-width: 640px) {
+  .container {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px 16px;
+  }
+
+  .brand {
+    font-size: 20px;
+  }
+
+  .actions {
+    gap: 8px;
+  }
+}
