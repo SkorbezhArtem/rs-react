@@ -1,0 +1,137 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  min-width: 0;
+  padding: 12px;
+
+  color: var(--color-text);
+  background-color: var(--color-surface);
+
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+}
+
+.productLink {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.imageContainer {
+  display: grid;
+  place-items: center;
+
+  aspect-ratio: 1;
+  padding: 20px;
+  overflow: hidden;
+
+  background-color: var(--image-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.image {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+
+  transition: transform var(--transition-duration) ease;
+}
+
+.productLink:hover .image {
+  transform: scale(1.05);
+}
+
+.category {
+  align-self: flex-start;
+  padding: 3px 8px;
+
+  color: var(--color-text);
+  background-color: var(--color-surface-muted);
+  border-radius: var(--radius-sm);
+
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.title {
+  color: var(--color-text);
+  font-size: 16px;
+  font-weight: 750;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.productLink:hover .title {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.rating {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.star {
+  color: var(--color-rating);
+  font-size: 17px;
+}
+
+.price {
+  margin-top: auto;
+  padding-top: 12px;
+
+  color: var(--color-text);
+  border-top: 1px dashed var(--color-border);
+
+  font-family: var(--font-family-mono);
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.addButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  min-height: 44px;
+  padding: 10px 12px;
+
+  color: var(--color-accent-text);
+  background-color: var(--color-accent);
+
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+
+  font-size: 13px;
+  font-weight: 750;
+  text-transform: uppercase;
+
+  transition:
+    background-color var(--transition-duration) ease,
+    transform var(--transition-duration) ease,
+    box-shadow var(--transition-duration) ease;
+}
+
+.addButton:hover {
+  background-color: var(--color-accent-hover);
+}
+
+.addButton:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}

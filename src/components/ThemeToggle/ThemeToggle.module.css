@@ -1,0 +1,35 @@
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 44px;
+  height: 44px;
+  padding: 0;
+
+  color: var(--color-text);
+  background-color: var(--color-surface);
+
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+
+  transition:
+    background-color var(--transition-duration) ease,
+    box-shadow var(--transition-duration) ease,
+    transform var(--transition-duration) ease;
+}
+
+.toggle:hover {
+  background-color: var(--color-surface-muted);
+}
+
+.toggle:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.icon {
+  width: 20px;
+  height: 20px;
+}

@@ -1,0 +1,53 @@
+.control {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+
+  color: var(--color-text);
+  background-color: var(--color-surface-muted);
+
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 36px;
+  height: 36px;
+  padding: 0;
+
+  color: inherit;
+  background-color: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+
+  font-size: 20px;
+  font-weight: 600;
+  cursor: pointer;
+
+  transition:
+    background-color var(--transition-duration),
+    color var(--transition-duration);
+}
+
+.button:hover:not(:disabled) {
+  color: var(--color-highlight-text);
+  background-color: var(--color-highlight);
+}
+
+.button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.quantity {
+  min-width: 32px;
+  padding: 0 4px;
+
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}

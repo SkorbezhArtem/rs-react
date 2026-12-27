@@ -12,6 +12,11 @@ A pre-configured starter for **Task 3** of the RS School React course (AI era). 
   `CLAUDE.md`).
 - 📝 **Your decision log:** [`CHANGELOG.md`](./CHANGELOG.md) — **mandatory** (missing = -90 points).
 
+## Context vs Store Rationale
+
+- **Theme in React Context (`ThemeContext`):** The light/dark theme is a cross-cutting UI preference that changes infrequently and affects styling across the whole app (via `data-theme` on `<html>` inside `useEffect` and CSS variables). Because every themed consumer naturally needs to react when the theme toggles, Context's behavior of re-rendering all consumers on value changes fits well and stays lightweight.
+- **Cart in Zustand (`useCartStore`):** The cart changes frequently (adding/removing items, changing quantities, clearing) and is read by different parts of the UI for different slices. React Context has no selective subscriptions — putting the cart in Context would re-render every consumer on any cart change. With Zustand selectors and `Object.is` equality checks, `CartButton` subscribes only to `selectCartTotalCount`, `CartSummary` subscribes to `selectCartTotalPrice`, and `ProductCard` / `ProductDetails` subscribe only to the stable `addItem` action so catalog cards do not re-render when the cart updates. Zustand's `persist` middleware with `partialize` also keeps `localStorage` synchronization isolated to `cartStore.items`.
+
 ## How to use this repo
 
 1. **Create your own repository from the `rs-react-setup` template:** on GitHub, click **Use this template →
