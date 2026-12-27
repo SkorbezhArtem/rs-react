@@ -198,3 +198,14 @@
 - **Concepts explained:** Singleton `Intl.NumberFormat` currency formatter, action-only Zustand selectors for zero-rerender catalog cards, `<output>` implicit `role="status"`, `alt=""` inside linked cards to avoid duplicated link names, stale-detail flash prevention via `requestedProductId`, and stubbing unimplemented jsdom `window.scrollTo` in `vitest.setup.ts`.
 - **Skills used:** /review, /state-review, /a11y-review, /test-ideas, /log-decision
 - **TODO:** Move to Stage 7 — `CartDrawer`, `CartItem`, `QuantityControl`, `CartSummary`, `CartEmptyState`, focus/Escape/backdrop handling, and component tests.
+
+## 2026-12-27 — CartDrawer implementation, accessibility, and component tests
+
+- **Did:** Decided on a declarative dialog approach and implemented `QuantityControl`, `CartItem`, `CartSummary`, `CartEmptyState`, and `CartDrawer`, wired `CartDrawer` into `RootLayout` with focus restoration (`cartButtonRef`) and React 19 `inert` on background content, stabilized effect callbacks with `useCallback`, and added 9 focused integration/component tests in `src/components/CartDrawer/CartDrawer.test.tsx` (117 tests total; 98.88% statements / 100% functions / 99.05% lines coverage).
+- **Options considered:** Declarative dialog (`role="dialog"` / `<dialog open>` without `showModal()`/`close()`) with React 19 `inert` and ref-based focus management vs imperative native `<dialog>` with `showModal()` and `close()` (criteria: Vitest/jsdom compatibility without polyfills, manual a11y/focus logic vs imperative API sync, clarity under Task 3 direct-DOM constraints).
+- **Decision & justification:**
+  - Use a declarative `<dialog open aria-modal="true" aria-labelledby={titleId}>` — keeps the React code declarative and consistent with the planned architecture, avoids imperative `showModal()`/`close()` calls and extra jsdom mocks, provides native `dialog` semantics, and keeps drawer open state local in `RootLayout`.
+  - Add smooth open/close transitions (`data-closing`, respecting `prefers-reduced-motion: reduce`), `scrollbar-gutter: stable` and `overflow: clip` to prevent layout shift without touching `document.body.style`, `focus({ preventScroll: true })` for focus entry/trapping, and `useCallback` for handlers used inside `useEffect` (`handleCloseCart`, `requestClose`) so keydown listeners and close timers stay stable.
+- **Concepts explained:** React 19 native `inert` prop and `ref`-as-prop, declarative `<dialog open>` vs imperative `showModal()`, avoiding `document.body.style` mutations, Oxlint `jsx-a11y` compatible backdrop (`<button type="button" tabIndex={-1}>`), `focus({ preventScroll: true })`, `scrollbar-gutter: stable`, `overflow: clip`, and `useCallback` stability for `useEffect` dependencies.
+- **Skills used:** /options, /review, /state-review, /a11y-review, /test-ideas, /log-decision
+- **TODO:** Move to Stage 8 — Playwright E2E specs (`e2e/`), Context-vs-store rationale in `README.md`, deploy, and final `/defend` review.
