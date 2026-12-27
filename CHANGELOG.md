@@ -223,3 +223,12 @@
 - **Concepts explained:** Exact URL matching in Playwright `page.route` vs app route collisions, web-first assertions without fixed timeouts, and isolated browser contexts per E2E test.
 - **Skills used:** /e2e-review, /log-decision
 - **TODO:** Complete Stage 8.2 (Context-vs-store rationale and project overview in `README.md`), deploy the app, run final `/defend` review, and open the PR into `state-management`.
+
+## 2026-12-27 — Context vs store rationale finalized in README.md and CHANGELOG.md (Stage 8.2)
+
+- **Did:** Added a concise `Context vs Store Rationale` section to `README.md` (preserving the starter documentation) and finalized the written rationale in `CHANGELOG.md` for Feature 6.
+- **Options considered:** Keeping the rationale only in `CHANGELOG.md` vs adding a dedicated `Context vs Store Rationale` section in `README.md` as well for cross-check visibility.
+- **Decision & justification:** Keep the full decision history in `CHANGELOG.md` and surface the concise rationale in `README.md`: theme lives in `ThemeContext` because it changes rarely and affects the whole app, whereas cart lives in `useCartStore` (Zustand) because React Context lacks selective subscriptions (re-rendering every consumer on any value change) while Zustand selectors (`Object.is`) let `CartButton`, `CartSummary`, and `ProductCard` subscribe only to the slices or actions they need, alongside built-in `persist` + `partialize`.
+- **Concepts explained:** None (documentation consolidation).
+- **Skills used:** /log-decision
+- **TODO:** Deploy the app (Stage 8.3), run final verification (`lint`, `format`, `coverage`, `e2e`, `build`), complete `/defend` review, and open the PR into `state-management`.
