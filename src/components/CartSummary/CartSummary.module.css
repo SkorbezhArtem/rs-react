@@ -1,0 +1,83 @@
+.summary {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 12px;
+
+  padding-top: 16px;
+
+  border-top: var(--border-width) dashed var(--color-border);
+}
+
+.total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  padding: 14px;
+
+  color: var(--color-highlight-text);
+  background-color: var(--color-highlight);
+
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.label {
+  font-size: 15px;
+  font-weight: 850;
+  text-transform: uppercase;
+}
+
+.price {
+  font-family: var(--font-family-mono);
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.continueButton {
+  min-height: 46px;
+  padding: 10px 16px;
+
+  color: var(--color-accent-text);
+  background-color: var(--color-accent);
+
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+
+  transition: background-color var(--transition-duration);
+}
+
+.continueButton:hover {
+  background-color: var(--color-accent-hover);
+}
+
+.clearButton {
+  align-self: center;
+
+  min-height: 32px;
+  padding: 4px 8px;
+
+  color: var(--color-danger);
+  background-color: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+
+  transition: background-color var(--transition-duration);
+}
+
+.clearButton:hover {
+  background-color: var(--color-danger-bg);
+}

@@ -1,17 +1,20 @@
 import { selectCartTotalCount, useCartStore } from '../../stores/cartStore';
 import styles from './CartButton.module.css';
+import type { Ref } from 'react';
 
 type CartButtonProps = {
   isOpen: boolean;
   onClick: () => void;
+  ref?: Ref<HTMLButtonElement>;
 };
 
-export const CartButton = ({ isOpen, onClick }: CartButtonProps) => {
+export const CartButton = ({ isOpen, onClick, ref }: CartButtonProps) => {
   const totalCount = useCartStore(selectCartTotalCount);
   const itemLabel = totalCount === 1 ? 'item' : 'items';
 
   return (
     <button
+      ref={ref}
       type="button"
       className={styles.button}
       onClick={onClick}

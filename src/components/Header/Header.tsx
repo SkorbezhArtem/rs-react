@@ -2,13 +2,15 @@ import { Link } from '@tanstack/react-router';
 import { ThemeToggle } from '../ThemeToggle/ThemeToggle';
 import { CartButton } from '../CartButton/CartButton';
 import styles from './Header.module.css';
+import type { Ref } from 'react';
 
 type HeaderProps = {
   isCartOpen: boolean;
   onOpenCart: () => void;
+  cartButtonRef: Ref<HTMLButtonElement>;
 };
 
-export const Header = ({ isCartOpen, onOpenCart }: HeaderProps) => {
+export const Header = ({ isCartOpen, onOpenCart, cartButtonRef }: HeaderProps) => {
   return (
     <header className={styles.header}>
       <div className={styles.container}>
@@ -39,7 +41,7 @@ export const Header = ({ isCartOpen, onOpenCart }: HeaderProps) => {
 
         <div className={styles.actions}>
           <ThemeToggle />
-          <CartButton isOpen={isCartOpen} onClick={onOpenCart} />
+          <CartButton ref={cartButtonRef} isOpen={isCartOpen} onClick={onOpenCart} />
         </div>
       </div>
     </header>
