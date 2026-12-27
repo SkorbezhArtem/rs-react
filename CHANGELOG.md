@@ -184,3 +184,17 @@
 - **Concepts explained:** Semantic CSS custom properties (`color-scheme`, high-contrast text tokens for light/dark themes), selective Zustand subscriptions in `CartButton` (`selectCartTotalCount`), accessible button labels and landmarks (`aria-expanded`, `aria-haspopup`, `banner`, `contentinfo`), and code-based TanStack Router with `createAppRouter(history)` for deterministic RTL testing.
 - **Skills used:** /review, /a11y-review, /test-ideas, /log-decision
 - **TODO:** Move to Stage 6 — Catalog page (`ProductGrid`, `ProductCard`), Product details page (`ProductDetails`), shared `Loading`/`Error`/`Empty` states, and component tests.
+
+## 2026-12-27 — Catalog and product details pages, responsive fixes, and component tests
+
+- **Did:** Implemented `src/utils/formatPrice.ts` (`Intl.NumberFormat`), `ProductCard`, `ProductGrid`, `ProductDetails`, `CatalogPage`, and `ProductDetailsPage` (loading `<output>`, error `role="alert"` with `Try again`, empty/not-found states, and strict numeric URL param validation), added `requestedProductId` in `productsStore` to prevent flashing a previously viewed product during route transitions, refined responsive `Header` and `ProductGrid` CSS layout, and added 8 focused component tests in `CatalogPage.test.tsx` and `ProductDetailsPage.test.tsx` (108 tests total; 99.26% statements / 99.15% lines coverage), plus stubbed `window.scrollTo` in `vitest.setup.ts` for jsdom.
+- **Options considered:**
+  - Keeping separate reusable `LoadingState`/`ErrorState`/`EmptyState` wrapper components vs keeping concise inline semantic elements (`<output>`, `<p role="alert">`, `ProductNotFound`) per YAGNI.
+  - Subscribing `ProductCard` to cart items vs subscribing only to the stable `addItem` action.
+- **Decision & justification:**
+  - Keep loading/error/empty UI concise and semantic directly inside `CatalogPage` and `ProductDetailsPage` (YAGNI, avoiding wrapper components without real reuse pressure).
+  - Subscribe `ProductCard` and `ProductDetails` only to `state.addItem` so adding items to the cart does not re-render catalog cards.
+  - Track `requestedProductId` in `productsStore` so navigating between `/products/$productId` routes immediately shows the loading state rather than stale previous product data.
+- **Concepts explained:** Singleton `Intl.NumberFormat` currency formatter, action-only Zustand selectors for zero-rerender catalog cards, `<output>` implicit `role="status"`, `alt=""` inside linked cards to avoid duplicated link names, stale-detail flash prevention via `requestedProductId`, and stubbing unimplemented jsdom `window.scrollTo` in `vitest.setup.ts`.
+- **Skills used:** /review, /state-review, /a11y-review, /test-ideas, /log-decision
+- **TODO:** Move to Stage 7 — `CartDrawer`, `CartItem`, `QuantityControl`, `CartSummary`, `CartEmptyState`, focus/Escape/backdrop handling, and component tests.
