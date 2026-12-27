@@ -209,3 +209,17 @@
 - **Concepts explained:** React 19 native `inert` prop and `ref`-as-prop, declarative `<dialog open>` vs imperative `showModal()`, avoiding `document.body.style` mutations, Oxlint `jsx-a11y` compatible backdrop (`<button type="button" tabIndex={-1}>`), `focus({ preventScroll: true })`, `scrollbar-gutter: stable`, `overflow: clip`, and `useCallback` stability for `useEffect` dependencies.
 - **Skills used:** /options, /review, /state-review, /a11y-review, /test-ideas, /log-decision
 - **TODO:** Move to Stage 8 — Playwright E2E specs (`e2e/`), Context-vs-store rationale in `README.md`, deploy, and final `/defend` review.
+
+## 2026-12-27 — Playwright E2E test suite (Stage 8.1)
+
+- **Did:** Replaced `e2e/example.spec.ts` with 5 headless Playwright E2E tests across `e2e/cart.spec.ts`, `e2e/navigation.spec.ts`, and `e2e/theme.spec.ts`, plus a shared `e2e/helpers/mockProductsApi.ts` helper reusing `mockProducts` and `PRODUCTS_API_URL` with exact FakeStore URL interception via `page.route`. All 5 E2E specs pass in 6.0s against the production build (`pnpm build && pnpm preview`).
+- **Options considered:**
+  - Duplicating product fixtures inside `e2e/fixtures/` vs reusing `src/test/fixtures/products.ts` directly.
+  - Using wildcard `**/products/*` vs exact FakeStore URLs (`PRODUCTS_API_URL` and `${PRODUCTS_API_URL}/*`) in `page.route`.
+- **Decision & justification:**
+  - Reuse `src/test/fixtures/products.ts` and `PRODUCTS_API_URL` in `e2e/helpers/mockProductsApi.ts` (mapping images to an inline 1x1 GIF data URI to avoid 404 noise in Chromium) — avoids fixture duplication while keeping the browser console clean.
+  - Match exact FakeStore API URLs in `page.route` so client-side navigation to `/products/$productId` is never accidentally intercepted.
+  - Cover the 5 core user journeys (cart management + totals, cart reload persistence, cart across navigation + focus restoration, 404 recovery, and theme toggle + reload persistence) using inline role-based locators and web-first assertions without redundant overlap with the 117 unit/component tests.
+- **Concepts explained:** Exact URL matching in Playwright `page.route` vs app route collisions, web-first assertions without fixed timeouts, and isolated browser contexts per E2E test.
+- **Skills used:** /e2e-review, /log-decision
+- **TODO:** Complete Stage 8.2 (Context-vs-store rationale and project overview in `README.md`), deploy the app, run final `/defend` review, and open the PR into `state-management`.
